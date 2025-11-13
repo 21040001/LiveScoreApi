@@ -12,7 +12,7 @@ public class ApiResponse<T> {
     private Object parameters;
     
     @JsonProperty("errors")
-    private List<String> errors;
+    private Object errors;
     
     @JsonProperty("results")
     private int results;
@@ -30,10 +30,15 @@ public class ApiResponse<T> {
     public Object getParameters() { return parameters; }
     public void setParameters(Object parameters) { this.parameters = parameters; }
     
-    public List<String> getErrors() { return errors; }
-    public void setErrors(List<String> errors) { this.errors = errors; }
+   
     
-    public int getResults() { return results; }
+    public Object getErrors() {
+		return errors;
+	}
+	public void setErrors(Object errors) {
+		this.errors = errors;
+	}
+	public int getResults() { return results; }
     public void setResults(int results) { this.results = results; }
     
     public Paging getPaging() { return paging; }

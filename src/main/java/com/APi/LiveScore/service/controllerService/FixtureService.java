@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import com.APi.LiveScore.dto.FixturesListByDate;
@@ -17,11 +18,16 @@ public class FixtureService {
 	@Autowired
 	private LiveScoreDataService api;
 
-	public List<FixturesListByDate> getFixturesByDate(String date, String timezone) {
-		List<FixtureModelMain> fixtures = api.getFixtureByDate(date, timezone).block();
-
-		return mapperFixtur(fixtures);
-	}
+	@Cacheable(value = "matchesCache", key = "#date + '|' + #timezone")
+    public List<FixturesListByDate> getFixturesByDate(String date, String timezone) {
+        System.out.println("🔴🔴🔴 CACHE MISS - API'ye istek atılıyor: " + date + " | " + timezone);
+        
+        List<FixtureModelMain> fixtures = api.getFixtureByDate(date, timezone).block();
+        List<FixturesListByDate> result = mapperFixtur(fixtures);
+        
+        System.out.println("✅ Veri alındı, cache'e kaydedilecek: " + result.size() + " maç");
+        return result;
+    }
 
 	public List<FixturesListByDate> getFixtureByTeamFilterOfSeason(String id, String timezone, int season) {
 		List<FixtureModelMain> fixtures = api.getFixtureByTeamFilterOfSeason(id, timezone, season).block();
@@ -61,11 +67,7 @@ public class FixtureService {
 		return mapperFixtur(fixtures);
 	}
 
-	public FixtureModelMain getFixtureById(long id) {
-		FixtureModelMain fixture = api.getFixtureById(id).block();
-
-		return fixture;
-	}
+	
 
 	private List<FixturesListByDate> mapperFixtur(List<FixtureModelMain> fixtures) {
 		List<FixturesListByDate> listFixture = new ArrayList<>();

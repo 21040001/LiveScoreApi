@@ -3,6 +3,7 @@ package com.APi.LiveScore.service.apiService;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,7 @@ public class LiveScoreDataService {
 
 	
 	//Get Full Fixtures By Date
+	
 	public Mono<List<FixtureModelMain>> getFixtureByDate(String date, String timezone) {
 
 		ParameterizedTypeReference<ApiResponse<List<FixtureModelMain>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<FixtureModelMain>>>() {
@@ -134,21 +136,7 @@ public class LiveScoreDataService {
 				});
 	}
 	
-	//Get  Fixture By Id
-	public Mono<FixtureModelMain> getFixtureById(long id) {
-
-		ParameterizedTypeReference<ApiResponse<List<FixtureModelMain>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<FixtureModelMain>>>() {
-		};
-
-		return api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("id", id).build(), typeRef)
-				.map(apiResponse -> {
-					List<FixtureModelMain> list = apiResponse.getResponse();
-					if (list == null || list.isEmpty()) {
-						throw new RuntimeException("Fixture not found: " + id);
-					}
-					return list.get(0);
-				});
-	}
+	
 	
 	
 
