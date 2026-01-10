@@ -1,4 +1,4 @@
-package com.APi.LiveScore.model;
+package com.APi.LiveScore.model.teamsModel;
 
 public class Teams {
 	private Team team;

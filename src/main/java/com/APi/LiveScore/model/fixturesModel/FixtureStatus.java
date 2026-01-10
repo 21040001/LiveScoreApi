@@ -3,7 +3,7 @@ package com.APi.LiveScore.model.fixturesModel;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class FixtureStatus {
-	private String statu;
+	
 	@JsonProperty("long")
 	private String longStatus;
 	@JsonProperty("short")
@@ -11,13 +11,7 @@ public class FixtureStatus {
 	private Integer elapsed;
 	private Integer extra;
 
-	public String getStatu() {
-		return statu;
-	}
-
-	public void setStatu(String statu) {
-		this.statu = statu;
-	}
+	
 
 	public String getLongStatus() {
 		return longStatus;

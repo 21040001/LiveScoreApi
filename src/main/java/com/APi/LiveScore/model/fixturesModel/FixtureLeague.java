@@ -1,7 +1,7 @@
 package com.APi.LiveScore.model.fixturesModel;
 
 public class FixtureLeague {
-	private Integer id;
+	private String id;
 	private String name;
 	private String country;
 	private String logo;
@@ -10,11 +10,11 @@ public class FixtureLeague {
 	private String round;
 	private boolean standings;
 
-	public Integer getId() {
+	public String getId() {
 		return id;
 	}
 
-	public void setId(Integer id) {
+	public void setId(String id) {
 		this.id = id;
 	}
 

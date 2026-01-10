@@ -11,7 +11,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 @Service
-public class FootballApiService {
+public class GeneralDataService {
 
     @Autowired
     private WebClient footballWebClient; // Doğrudan WebClient enjekte edin

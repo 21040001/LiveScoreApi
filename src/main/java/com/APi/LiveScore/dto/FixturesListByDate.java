@@ -1,5 +1,8 @@
 package com.APi.LiveScore.dto;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class FixturesListByDate {
 
 	private Long id;
@@ -13,6 +16,7 @@ public class FixturesListByDate {
 	private String round;
 	private String homeLogo;
 	private String awayLogo;
+	private String date;
 	private Integer homeTeamId;
 	private Integer awayTeamId;
 
@@ -30,6 +34,15 @@ public class FixturesListByDate {
 
 	public void setHomeClub(String homeClub) {
 		this.homeClub = homeClub;
+	}
+
+	
+	public String getTime() {
+		return date;
+	}
+
+	public void setTime(String time) {
+		this.date = time;
 	}
 
 	public String getAwayClub() {

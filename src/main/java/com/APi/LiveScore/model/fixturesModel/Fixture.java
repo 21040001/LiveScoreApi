@@ -6,9 +6,9 @@ public class Fixture {
 	private String referee;
 	private String timezone;
 	private String date;
-	private String timeStamp;
-	private periods period;
-	private venue venue;
+	private String timestamp;
+	private PeriodsFixture periods;
+	private VenueFixture venue;
 	private FixtureStatus status;
 
 	public long getId() {
@@ -43,27 +43,27 @@ public class Fixture {
 		this.date = date;
 	}
 
-	public String getTimeStamp() {
-		return timeStamp;
+	public String getTimestamp() {
+		return timestamp;
 	}
 
-	public void setTimeStamp(String timeStamp) {
-		this.timeStamp = timeStamp;
+	public void setTimestamp(String timestamp) {
+		this.timestamp = timestamp;
 	}
 
-	public periods getPeriod() {
-		return period;
+	public PeriodsFixture getPeriods() {
+		return periods;
 	}
 
-	public void setPeriod(periods period) {
-		this.period = period;
+	public void setPeriods(PeriodsFixture periods) {
+		this.periods = periods;
 	}
 
-	public venue getVenue() {
+	public VenueFixture getVenue() {
 		return venue;
 	}
 
-	public void setVenue(venue venue) {
+	public void setVenue(VenueFixture venue) {
 		this.venue = venue;
 	}
 
@@ -75,61 +75,7 @@ public class Fixture {
 		this.status = status;
 	}
 
-	
-
 }
 
-class periods {
-	private Long first;
-	private Long second;
-
-	public Long getFirst() {
-		return first;
-	}
-
-	public void setFirst(Long first) {
-		this.first = first;
-	}
-
-	public Long getSecond() {
-		return second;
-	}
-
-	public void setSecond(Long second) {
-		this.second = second;
-	}
-
-}
-
-class venue {
-	private Long id;
-	private String name;
-	private String city;
-
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public String getCity() {
-		return city;
-	}
-
-	public void setCity(String city) {
-		this.city = city;
-	}
-
-}
 
 

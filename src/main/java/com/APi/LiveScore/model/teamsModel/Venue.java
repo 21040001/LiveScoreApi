@@ -1,4 +1,4 @@
-package com.APi.LiveScore.model;
+package com.APi.LiveScore.model.teamsModel;
 
 public class Venue {
 
@@ -6,7 +6,7 @@ public class Venue {
 	private String name;
 	private String adress;
 	private String city;
-	private long capacity;
+	private String capacity;
 	private String surface;
 	private String image;
 
@@ -42,11 +42,11 @@ public class Venue {
 		this.city = city;
 	}
 
-	public long getCapacity() {
+	public String getCapacity() {
 		return capacity;
 	}
 
-	public void setCapacity(long capacity) {
+	public void setCapacity(String capacity) {
 		this.capacity = capacity;
 	}
 

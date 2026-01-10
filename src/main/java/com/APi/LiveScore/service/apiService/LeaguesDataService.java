@@ -11,7 +11,7 @@ import com.APi.LiveScore.model.league.Leagues;
 
 import reactor.core.publisher.Mono;
 
-public class LeaguesService {
+public class LeaguesDataService {
 	@Autowired
     private BaseApiService api;
 	

@@ -1,18 +1,21 @@
-package com.APi.LiveScore.model;
+package com.APi.LiveScore.model.playerAndCoach;
 
-public class Player {
+import java.util.List;
+
+public class Coach {
+
 	private int id;
 	private String name;
 	private String firstName;
 	private String lastName;
 	private short age;
-	private birth birth;
+	private Birth birth;
 	private String nationality;
 	private int height;
 	private int weight;
-	private short number;
-	private String position;
 	private String photo;
+	private Teams team;
+	private List<Career> career;
 
 	public int getId() {
 		return id;
@@ -54,13 +57,6 @@ public class Player {
 		this.age = age;
 	}
 
-	public birth getBirth() {
-		return birth;
-	}
-
-	public void setBirth(birth birth) {
-		this.birth = birth;
-	}
 
 	public String getNationality() {
 		return nationality;
@@ -86,22 +82,6 @@ public class Player {
 		this.weight = weight;
 	}
 
-	public short getNumber() {
-		return number;
-	}
-
-	public void setNumber(short number) {
-		this.number = number;
-	}
-
-	public String getPosition() {
-		return position;
-	}
-
-	public void setPosition(String position) {
-		this.position = position;
-	}
-
 	public String getPhoto() {
 		return photo;
 	}
@@ -110,4 +90,33 @@ public class Player {
 		this.photo = photo;
 	}
 
+	public Birth getBirth() {
+		return birth;
+	}
+
+	public void setBirth(Birth birth) {
+		this.birth = birth;
+	}
+
+	public Teams getTeam() {
+		return team;
+	}
+
+	public void setTeam(Teams team) {
+		this.team = team;
+	}
+
+	public List<Career> getCareer() {
+		return career;
+	}
+
+	public void setCareer(List<Career> career) {
+		this.career = career;
+	}
+
+	
 }
+
+
+
+

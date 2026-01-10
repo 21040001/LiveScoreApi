@@ -2,33 +2,33 @@ package com.APi.LiveScore.model.fixturesModel;
 
 public class Score {
 
-	private Home halfTime;
-	private Home fullTime;
-	private Home extraTime;
+	private Home halftime;
+	private Home fulltime;
+	private Home extratime;
 	private Home penalty;
 
-	public Home getHalfTime() {
-		return halfTime;
+	public Home getHalftime() {
+		return halftime;
 	}
 
-	public void setHalfTime(Home halfTime) {
-		this.halfTime = halfTime;
+	public void setHalftime(Home halftime) {
+		this.halftime = halftime;
 	}
 
-	public Home getFullTime() {
-		return fullTime;
+	public Home getFulltime() {
+		return fulltime;
 	}
 
-	public void setFullTime(Home fullTime) {
-		this.fullTime = fullTime;
+	public void setFulltime(Home fulltime) {
+		this.fulltime = fulltime;
 	}
 
-	public Home getExtraTime() {
-		return extraTime;
+	public Home getExtratime() {
+		return extratime;
 	}
 
-	public void setExtraTime(Home extraTime) {
-		this.extraTime = extraTime;
+	public void setExtratime(Home extratime) {
+		this.extratime = extratime;
 	}
 
 	public Home getPenalty() {
@@ -40,4 +40,3 @@ public class Score {
 	}
 
 }
-

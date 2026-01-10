@@ -63,9 +63,9 @@ public class BaseApiService {
     /**
      * Simple GET with Class (for basic types)
      */
-    public <T> Mono<T> get(String endpoint, Class<T> responseType) {
+    public <T> Mono<T> get(Function<UriBuilder, URI> uriFunction, Class<T> responseType) {
         return webClient.get()
-                .uri(endpoint)
+                .uri(uriFunction)
                 .retrieve()
                 .bodyToMono(responseType);
     }

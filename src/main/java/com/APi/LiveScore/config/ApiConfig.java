@@ -41,7 +41,7 @@ public class ApiConfig {
     @Bean
     public CacheManager cacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
-        cacheManager.setCacheNames(Arrays.asList("matchesCache", "fixturesCache", "leaguesCache"));
+        cacheManager.setCacheNames(Arrays.asList("matchesCache", "fixturesCache", "leaguesCache","matchesCacheById"));
         cacheManager.setCaffeine(caffeineCacheBuilder());
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;

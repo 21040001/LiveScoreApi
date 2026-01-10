@@ -26,15 +26,15 @@ public class TeamStatistics {
 }
 
 class StatisticTeam {
-	private int id;
+	private String id;
 	private String name;
 	private String logo;
 
-	public int getId() {
+	public String getId() {
 		return id;
 	}
 
-	public void setId(int id) {
+	public void setId(String id) {
 		this.id = id;
 	}
 
@@ -56,24 +56,3 @@ class StatisticTeam {
 
 }
 
-class Static {
-	private String type;
-	private int value;
-
-	public String getType() {
-		return type;
-	}
-
-	public void setType(String type) {
-		this.type = type;
-	}
-
-	public int getValue() {
-		return value;
-	}
-
-	public void setValue(int value) {
-		this.value = value;
-	}
-
-}
