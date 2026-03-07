@@ -8,6 +8,8 @@ import org.springframework.data.crossstore.ChangeSetPersister.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.APi.LiveScore.dto.api.ApiResponse;
+import com.APi.LiveScore.model.fixturesModel.FixtureModel;
+import com.APi.LiveScore.model.playerAndCoach.Coach;
 import com.APi.LiveScore.model.playerAndCoach.Player;
 import com.APi.LiveScore.model.playerAndCoach.PlayerStatistics;
 import com.APi.LiveScore.model.playerAndCoach.PlayerTransfersApiResponse;
@@ -30,20 +32,42 @@ public class PlayerDataService {
 				.map(list -> list.get(0).getPlayer());
 	}
 
-	public List<Integer> getPlayerSeasonsById() {
-
-		return null;
+	public Mono<List<Integer>> getPlayerSeasonsById(String id) {
+		ParameterizedTypeReference<ApiResponse<List<Integer>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<Integer>>>() {
+		};
+		return api.get(uriBuilder -> uriBuilder.path("players/seasons").queryParam("player", id).build(), typeRef).map(apiResponse -> {
+			List<Integer> list = apiResponse.getResponse();
+			if (list == null || list.isEmpty()) {
+				throw new RuntimeException("No fixtures found");
+			}
+			System.out.println(list.size());
+			return list;
+		});
 	}
 
 	public Mono<List<PlayerStatistics>> getPlayerStatisticksById(String id, Integer season) {
 		ParameterizedTypeReference<ApiResponse<List<PlayerStatistics>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<PlayerStatistics>>>() {
 		};
 
-		 return api.get(uriBuilder -> uriBuilder.path("players").queryParam("id", "276").queryParam("season", "2022").build(), typeRef)
+		 return api.get(uriBuilder -> uriBuilder.path("players").queryParam("id", id).queryParam("season", season).build(), typeRef)
 				 .map(apiResponse -> {
 						List<PlayerStatistics> list = apiResponse.getResponse();
 						if (list == null || list.isEmpty()) {
 							throw new RuntimeException("No statics found");
+						}
+						return list;
+					});
+	}
+	
+	public Mono<List<Coach>> getCoachByTeamId(String teamId) {
+		ParameterizedTypeReference<ApiResponse<List<Coach>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<Coach>>>() {
+		};
+
+		 return api.get(uriBuilder -> uriBuilder.path("coachs").queryParam("team", teamId).build(), typeRef)
+				 .map(apiResponse -> {
+						List<Coach> list = apiResponse.getResponse();
+						if (list == null || list.isEmpty()) {
+							throw new RuntimeException("No Coach inftormation found");
 						}
 						return list;
 					});
@@ -69,6 +93,8 @@ public class PlayerDataService {
             return Mono.just(transfers.get(0));
         });
     }
+    
+    
 	
 
 }

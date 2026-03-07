@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.APi.LiveScore.model.TeamDto;
 import com.APi.LiveScore.model.teamsModel.TeamSquad;
+import com.APi.LiveScore.model.teamsModel.TeamStatistics;
 import com.APi.LiveScore.model.teamsModel.Teams;
 import com.APi.LiveScore.service.controllerService.TeamsService;
 
@@ -27,8 +28,12 @@ public class TeamController {
 	}
 	
 	@GetMapping("/squad")
-	public List<TeamSquad> getTeamSquadByDate(@RequestParam String id){
+	public List<TeamSquad> getTeamSquadById(@RequestParam String id){
 		return service.getTeamSquad(id);
 	}
 	
+	@GetMapping("/statistics")
+	public TeamStatistics getTeamStatisticsByIdAndSeasonAndLeague(@RequestParam String teamId,@RequestParam String league,@RequestParam int season){
+		return service.getTeamStatisticsByIdAndSeasonAndLeague(teamId, league, season);
+	}
 }

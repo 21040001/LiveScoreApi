@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.APi.LiveScore.dto.PlayerDto;
@@ -11,6 +12,7 @@ import com.APi.LiveScore.dto.TeamSquadDto;
 import com.APi.LiveScore.model.TeamDto;
 import com.APi.LiveScore.model.playerAndCoach.Player;
 import com.APi.LiveScore.model.teamsModel.TeamSquad;
+import com.APi.LiveScore.model.teamsModel.TeamStatistics;
 import com.APi.LiveScore.model.teamsModel.Teams;
 import com.APi.LiveScore.service.apiService.TeamsDataService;
 
@@ -20,19 +22,28 @@ public class TeamsService {
 	@Autowired
 	private TeamsDataService dataService;
 	
+	@Cacheable(value = "teamInfoCacheById", key = "#id")
 	public List<Teams> getTeamInfoById(String id) {
 		return dataService.getTeamById(id).block();
 	}
 	
+	@Cacheable(value = "teamSquadCacheById", key = "#id")
 	public List<TeamSquad> getTeamSquad(String id) {
 		return dataService.getSquadByTeamId(id).block();
 	}
 	
+	@Cacheable(value = "teamSattisticsCacheById", key = "#teamId")
+	public TeamStatistics getTeamStatisticsByIdAndSeasonAndLeague(String teamId, String league, int season) {
+		return dataService.getTeamStatisticsByIdAndSeasonAndLeague(teamId, season, league).block();
+	}
+	
+	@Cacheable(value = "teamDtoInfoCacheById", key = "#id")
 	public TeamDto getTeamInfo(String id) {
 		List<Teams> teams = getTeamInfoById(id);
 		List<TeamSquad> squ = getTeamSquad(id);
 		return mapperTeamDto(teams, squ);
 	}
+	
 	
 	private TeamDto mapperTeamDto(List<Teams> team, List<TeamSquad> squad) {
 		TeamDto t = new TeamDto();

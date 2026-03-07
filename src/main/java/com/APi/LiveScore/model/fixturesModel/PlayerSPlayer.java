@@ -1,15 +1,15 @@
 package com.APi.LiveScore.model.fixturesModel;
 
 public class PlayerSPlayer {
-    private long id;
+    private String id;
     private String name;
     private String photo; // "Photo" -> "photo" JSON ile uyumlu
 
-    public long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

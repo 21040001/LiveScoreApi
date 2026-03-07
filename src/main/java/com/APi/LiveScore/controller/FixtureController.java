@@ -11,13 +11,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.APi.LiveScore.dto.EventsDto;
+import com.APi.LiveScore.dto.FixtureH2HDto;
+import com.APi.LiveScore.dto.FixtureStatsDto;
 import com.APi.LiveScore.dto.FixturesListByDate;
-import com.APi.LiveScore.dto.MatchDetail;
+import com.APi.LiveScore.dto.PlayerStatisticDto;
 import com.APi.LiveScore.model.fixturesModel.FixtureModel;
-import com.APi.LiveScore.model.fixturesModel.H2H;
 import com.APi.LiveScore.model.fixturesModel.Lineups;
-import com.APi.LiveScore.model.fixturesModel.PlayersStatistics;
-import com.APi.LiveScore.model.fixturesModel.TeamStatistics;
 import com.APi.LiveScore.service.controllerService.FixtureService;
 
 @RestController
@@ -37,34 +36,58 @@ public class FixtureController {
 		return service.getFixturesByDate(date, timezone);
 	}
 	
-	@GetMapping("/detail")
-	public MatchDetail getFixtureDetail(@RequestParam String id, @RequestParam String timezone){
-		return service.getFixtureDetailById(id, timezone);
+	@GetMapping("/league")
+	public List<FixturesListByDate> getFixtureByDate(@RequestParam int leagueId, @RequestParam int season){
+		return service.getFixtureByLeague(leagueId, season);
 	}
 	
+	@GetMapping("/league/next")
+	public List<FixturesListByDate> getNextFiveFixtureByLeague(@RequestParam int leagueId, @RequestParam int season){
+		return service.getNextFiveFixtureByLeague(leagueId, season);
+	}
+	
+	@GetMapping("/last")
+	public List<FixturesListByDate> getLastFiveFixtureById(@RequestParam String id, @RequestParam String timezone){
+		return service.getLastFiveFixturesById(id, timezone);
+	}
+	
+	@GetMapping("/next")
+	public List<FixturesListByDate> getNextThreeFixtureByDate(@RequestParam String id, @RequestParam String timezone){
+		return service.getNextThreeFixturesById(id, timezone);
+	}
+	
+	@GetMapping("/")
+	public FixtureModel  getFixture(@RequestParam String id, @RequestParam String timezone){
+		return service.getFixtureById(id, timezone);
+	}
+	
+	@GetMapping("/team")
+	public List<FixturesListByDate>  getFixtureByTeamFilterOfSeason(@RequestParam String id, @RequestParam String timezone, @RequestParam int season){
+		return service.getFixtureByTeamFilterOfSeason(id, timezone, season);
+	}
 	
 	@GetMapping(value = "/events")
-	public List<EventsDto> fixture(String fixtureId) {
+	public List<EventsDto> fixture(@RequestParam String fixtureId) {
 	    return service.getEventsByFixtureId(fixtureId);
 	}
 	
 	@GetMapping(value = "/lineups")
-	public List<Lineups> getLineupByFixtureId(String fixtureId) {
+	public List<Lineups> getLineupByFixtureId(@RequestParam String fixtureId) {
 	    return service.getLineupsByFixture(fixtureId);
 	}
 	
 	@GetMapping(value = "/statistic")
-	public List<TeamStatistics> getStatisticByFixtureId(String fixtureId) {
+	public List<FixtureStatsDto> getStatisticByFixtureId(@RequestParam String  fixtureId) {
 	    return service.getFixtureStatisticsByFixtureId(fixtureId);
 	}
 	
 	@GetMapping(value = "/players")
-	public List<PlayersStatistics> getPlayerStatisticsByFixtureId(String fixtureId) {
+	public List<PlayerStatisticDto> getPlayerStatisticsByFixtureId(@RequestParam String fixtureId) {
 	    return service.getFixturePlayerStatisticsByFixtureId(fixtureId);
 	}
 	
 	@GetMapping(value = "/h2h")
-	public List<H2H> getH2HByTeamsId(String awayTeamId, String homeTeamId) {
+	public List<FixtureH2HDto> getH2HByTeamsId(@RequestParam String awayTeamId,@RequestParam String homeTeamId) {
 	    return service.getH2HByTeamsId(awayTeamId, homeTeamId);
 	}
 	

@@ -5,13 +5,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class FixturesListByDate {
 
-	private Long id;
+	private String id;
 	private String homeClub;
 	private String awayClub;
 	private String league;
+	private String leagueId;
 	private Integer homeScore;
 	private Integer awayScore;
 	private String statu;
+	private String country;
+	private String flag;
 	private Integer elapsed;
 	private String round;
 	private String homeLogo;
@@ -20,11 +23,11 @@ public class FixturesListByDate {
 	private Integer homeTeamId;
 	private Integer awayTeamId;
 
-	public Long getId() {
+	public String getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(String id) {
 		this.id = id;
 	}
 
@@ -32,17 +35,43 @@ public class FixturesListByDate {
 		return homeClub;
 	}
 
+	
+	
+	public String getCountry() {
+		return country;
+	}
+
+	public void setCountry(String country) {
+		this.country = country;
+	}
+
+	public String getFlag() {
+		return flag;
+	}
+
+	public void setFlag(String flag) {
+		this.flag = flag;
+	}
+
 	public void setHomeClub(String homeClub) {
 		this.homeClub = homeClub;
 	}
 
 	
-	public String getTime() {
+	public String getLeagueId() {
+		return leagueId;
+	}
+
+	public void setLeagueId(String leagueId) {
+		this.leagueId = leagueId;
+	}
+
+	public String getDate() {
 		return date;
 	}
 
-	public void setTime(String time) {
-		this.date = time;
+	public void setDate(String date) {
+		this.date = date;
 	}
 
 	public String getAwayClub() {

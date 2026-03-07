@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.APi.LiveScore.dto.api.ApiResponse;
 import com.APi.LiveScore.model.teamsModel.TeamSquad;
+import com.APi.LiveScore.model.teamsModel.TeamStatistics;
 import com.APi.LiveScore.model.teamsModel.Teams;
 
 import reactor.core.publisher.Mono;
@@ -49,5 +50,24 @@ public class TeamsDataService {
 					});		
 		
 	}
+	
+	public Mono<TeamStatistics> getTeamStatisticsByIdAndSeasonAndLeague(String teamId, int season, String leagueId) {
+		ParameterizedTypeReference<ApiResponse<TeamStatistics>> typeRef = new ParameterizedTypeReference<ApiResponse<TeamStatistics>>() {
+		};
+		try {
+
+			return api.get(uriBuilder -> uriBuilder.path("/teams/statistics").queryParam("league", leagueId).queryParam("team", teamId).queryParam("season", season).build(), typeRef)
+					.map(apiResponse -> {
+				TeamStatistics team = apiResponse.getResponse();
+				
+				return team;
+			});
+					
+		} catch (Exception e) {
+			System.err.println("Error fetching events: " + e.getMessage());
+			return Mono.empty(); // Hata durumunda boş liste
+		}
+	}
+	
 
 }

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.APi.LiveScore.model.playerAndCoach.Coach;
 import com.APi.LiveScore.model.playerAndCoach.Player;
 import com.APi.LiveScore.model.playerAndCoach.PlayerStatistics;
 import com.APi.LiveScore.model.playerAndCoach.PlayerTransfersApiResponse;
@@ -28,6 +29,16 @@ public class PlayerController {
 	@GetMapping("/statistics")
 	public List<PlayerStatistics> getPlayerStatisticksById(@RequestParam String id, @RequestParam Integer season) {
 		return service.getPlayerStatisticksById(id, season);
+	}
+	
+	@GetMapping("/coach")
+	public Coach getCoachByTeamId(@RequestParam String teamId){
+		return service.getCoachByTeamId(teamId);
+	}
+	
+	@GetMapping("/seasons")
+	public List<Integer> getPlayerSeasonsById(@RequestParam String id) {
+		return service.getPlayerSeasonsById(id);
 	}
 	
 	@GetMapping("/transfers")

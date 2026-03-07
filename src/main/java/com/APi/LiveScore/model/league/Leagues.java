@@ -1,21 +1,25 @@
 package com.APi.LiveScore.model.league;
 
+import java.util.List;
+
 import com.APi.LiveScore.model.Country;
 
 public class Leagues {
 
-	private League lig;
+	private League league;
 	
 	private Country country;
 	
-	private Seasons seasons;
+	private List<Seasons> seasons;
 
-	public League getLig() {
-		return lig;
+	
+
+	public League getLeague() {
+		return league;
 	}
 
-	public void setLig(League lig) {
-		this.lig = lig;
+	public void setLeague(League league) {
+		this.league = league;
 	}
 
 	public Country getCountry() {
@@ -26,13 +30,12 @@ public class Leagues {
 		this.country = country;
 	}
 
-	public Seasons getSeasons() {
+	public List<Seasons> getSeasons() {
 		return seasons;
 	}
 
-	public void setSeasons(Seasons seasons) {
+	public void setSeasons(List<Seasons> seasons) {
 		this.seasons = seasons;
 	}
-	
-	
+
 }

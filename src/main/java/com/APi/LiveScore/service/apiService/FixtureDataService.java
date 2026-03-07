@@ -76,15 +76,13 @@ public class FixtureDataService {
 	}
 
 	// Get Full Fixtures By LeagueId and Dates
-	public Mono<List<FixtureModel>> getFixtureByLeague(int id, int season, String from, String to,
-			String timezone) {
+	public Mono<List<FixtureModel>> getFixtureByLeague(int id, int season) {
 
 		ParameterizedTypeReference<ApiResponse<List<FixtureModel>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<FixtureModel>>>() {
 		};
 
 		return api.get(
-				uriBuilder -> uriBuilder.path("/fixtures").queryParam("league", id).queryParam("season", season)
-						.queryParam("from", from).queryParam("to", to).queryParam("timezone", timezone).build(),
+				uriBuilder -> uriBuilder.path("/fixtures").queryParam("league", id).queryParam("season", season).build(),
 				typeRef).map(apiResponse -> {
 					List<FixtureModel> list = apiResponse.getResponse();
 					if (list == null || list.isEmpty()) {
@@ -94,6 +92,23 @@ public class FixtureDataService {
 				});
 	}
 
+	public Mono<List<FixtureModel>> getNextFiveFixtureByLeague(int id, int season) {
+
+		ParameterizedTypeReference<ApiResponse<List<FixtureModel>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<FixtureModel>>>() {
+		};
+
+		return api.get(
+				uriBuilder -> uriBuilder.path("/fixtures").queryParam("league", id).queryParam("season", season).queryParam("next", 5).build(),
+				typeRef).map(apiResponse -> {
+					List<FixtureModel> list = apiResponse.getResponse();
+					if (list == null || list.isEmpty()) {
+						throw new RuntimeException("No fixtures found");
+					}
+					return list;
+				});
+	}
+
+	
 	// Get Full Fixtures By LeagueId . Filter Season
 	public Mono<List<FixtureModel>> getFixtureByLeagueFilterOfSeason(int id, int season, String timezone) {
 
@@ -224,6 +239,32 @@ public class FixtureDataService {
 
 		try {
 			return api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("team", id).queryParam("season", season).queryParam("league", league).build(),
+					new ParameterizedTypeReference<ApiResponse<List<FixtureModel>>>() {
+					}).map(ApiResponse::getResponse).blockOptional()
+					.orElseThrow(() -> new RuntimeException("No statistics found for fixture id: "));
+		} catch (Exception e) {
+			System.err.println("Error fetching events: " + e.getMessage());
+			return List.of(); // Hata durumunda boş liste
+		}
+	}
+	
+	public List<FixtureModel> getLastFiveFixturesByTeamId(String id, String timezone) {
+
+		try {
+			return api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("team", id).queryParam("last", 5).queryParam("timezone", timezone).build(),
+					new ParameterizedTypeReference<ApiResponse<List<FixtureModel>>>() {
+					}).map(ApiResponse::getResponse).blockOptional()
+					.orElseThrow(() -> new RuntimeException("No statistics found for fixture id: "));
+		} catch (Exception e) {
+			System.err.println("Error fetching events: " + e.getMessage());
+			return List.of(); // Hata durumunda boş liste
+		}
+	}
+	
+	public List<FixtureModel> getNextThreeFixturesByTeamId(String id, String timezone) {
+
+		try {
+			return api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("team", id).queryParam("next", 3).queryParam("timezone", timezone).build(),
 					new ParameterizedTypeReference<ApiResponse<List<FixtureModel>>>() {
 					}).map(ApiResponse::getResponse).blockOptional()
 					.orElseThrow(() -> new RuntimeException("No statistics found for fixture id: "));

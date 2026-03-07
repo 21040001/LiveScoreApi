@@ -42,8 +42,10 @@ public class TeamDto {
     public void setTeamId(String teamId) {
         this.teamId = teamId;
     }
+    
 
-    public String getTeamName() {
+
+	public String getTeamName() {
         return teamName;
     }
 

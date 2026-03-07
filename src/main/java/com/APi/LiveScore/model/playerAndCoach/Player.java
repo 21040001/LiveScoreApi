@@ -1,10 +1,13 @@
 package com.APi.LiveScore.model.playerAndCoach;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Player {
 	private String id;
 	private String name;
+	@JsonProperty("firstname")
 	private String firstName;
+	@JsonProperty("lastname")
 	private String lastName;
 	private short age;
 	private Birth birth;

@@ -6,13 +6,13 @@ public class Coach {
 
 	private int id;
 	private String name;
-	private String firstName;
-	private String lastName;
+	private String firstname;
+	private String lastname;
 	private short age;
 	private Birth birth;
 	private String nationality;
-	private int height;
-	private int weight;
+	private String height;
+	private String weight;
 	private String photo;
 	private Teams team;
 	private List<Career> career;
@@ -34,19 +34,19 @@ public class Coach {
 	}
 
 	public String getFirstName() {
-		return firstName;
+		return firstname;
 	}
 
 	public void setFirstName(String firstName) {
-		this.firstName = firstName;
+		this.firstname = firstName;
 	}
 
 	public String getLastName() {
-		return lastName;
+		return lastname;
 	}
 
 	public void setLastName(String lastName) {
-		this.lastName = lastName;
+		this.lastname = lastName;
 	}
 
 	public short getAge() {
@@ -66,19 +66,19 @@ public class Coach {
 		this.nationality = nationality;
 	}
 
-	public int getHeight() {
+	public String getHeight() {
 		return height;
 	}
 
-	public void setHeight(int height) {
+	public void setHeight(String height) {
 		this.height = height;
 	}
 
-	public int getWeight() {
+	public String getWeight() {
 		return weight;
 	}
 
-	public void setWeight(int weight) {
+	public void setWeight(String weight) {
 		this.weight = weight;
 	}
 

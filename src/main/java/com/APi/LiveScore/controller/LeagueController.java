@@ -1,0 +1,37 @@
+package com.APi.LiveScore.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.APi.LiveScore.model.league.StandingModel;
+import com.APi.LiveScore.model.league.Leagues;
+import com.APi.LiveScore.model.playerAndCoach.PlayerStatistics;
+import com.APi.LiveScore.service.controllerService.LeagueService;
+
+@RestController
+@RequestMapping("/league")
+public class LeagueController {
+
+	@Autowired
+	private LeagueService service;
+	
+	@GetMapping("")
+	public Leagues getLeagueById(@RequestParam String id) {
+		return service.getLeagueById(id);
+	}
+	
+	@GetMapping("/scorers")
+	public List<PlayerStatistics> getTopScorerByLeague(@RequestParam String league, @RequestParam String season) {
+		return service.getTopScorerByLeague(league, season);
+	}
+	
+	@GetMapping("/standing")
+	public StandingModel getStandingByLeague(@RequestParam String league, @RequestParam String season) {
+		return service.getStandingByLeague(league, season);
+	}
+}

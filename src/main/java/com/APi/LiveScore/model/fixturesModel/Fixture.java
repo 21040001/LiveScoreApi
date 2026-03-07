@@ -2,7 +2,7 @@ package com.APi.LiveScore.model.fixturesModel;
 
 public class Fixture {
 
-	private long id;
+	private String id;
 	private String referee;
 	private String timezone;
 	private String date;
@@ -11,11 +11,11 @@ public class Fixture {
 	private VenueFixture venue;
 	private FixtureStatus status;
 
-	public long getId() {
+	public String getId() {
 		return id;
 	}
 
-	public void setId(long id) {
+	public void setId(String id) {
 		this.id = id;
 	}
 

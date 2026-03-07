@@ -5,8 +5,8 @@ public class FixtureH2HDto {
 	private String homeClub;
 	private String awayClub;
 	private String date;
-	private int awayScore;
-	private int homeScore;
+	private Integer awayScore;
+	private Integer homeScore;
 	private String awayClubLogo;
 	private String homeClubLogo;
 
@@ -42,19 +42,19 @@ public class FixtureH2HDto {
 		this.date = date;
 	}
 
-	public int getAwayScore() {
+	public Integer getAwayScore() {
 		return awayScore;
 	}
 
-	public void setAwayScore(int awayScore) {
+	public void setAwayScore(Integer awayScore) {
 		this.awayScore = awayScore;
 	}
 
-	public int getHomeScore() {
+	public Integer getHomeScore() {
 		return homeScore;
 	}
 
-	public void setHomeScore(int homeScore) {
+	public void setHomeScore(Integer homeScore) {
 		this.homeScore = homeScore;
 	}
 
