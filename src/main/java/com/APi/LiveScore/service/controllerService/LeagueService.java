@@ -3,6 +3,7 @@ package com.APi.LiveScore.service.controllerService;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import com.APi.LiveScore.model.league.StandingModel;
@@ -16,15 +17,17 @@ public class LeagueService {
 	@Autowired
 	private LeaguesDataService data ; 
 	
+	@Cacheable(value = "leagueById", key = "#id")
 	public Leagues getLeagueById(String id) {
 		return data.getLeague(id).block();
 	}
 
+	@Cacheable(value = "leagueTopScorer", key = "#league + '|' + #season")
 	public List<PlayerStatistics> getTopScorerByLeague(String league, String season) {
 		return data.getTopScorerByLeague(league, season).block();
 	}
 	
-	
+	@Cacheable(value = "leagueStandings", key = "#league + '|' + #season")
 	public StandingModel getStandingByLeague(String league, String season) {
 		return data.getStandingByLeague(league, season).block().getFirst();
 	}
