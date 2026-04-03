@@ -67,13 +67,13 @@ public class FixtureController {
 	}
 
 	@GetMapping("/last")
-	public List<FixturesListByDate> getLastFiveFixtureById(@RequestParam String id, @RequestParam String timezone) {
-		return service.getLastFiveFixturesById(id, timezone);
+	public List<FixturesListByDate> getLastFiveFixtureById(@RequestParam String id) {
+		return service.getLastFiveFixturesById(id, "Europe/Istanbul");
 	}
 
 	@GetMapping("/next")
-	public List<FixturesListByDate> getNextThreeFixtureByDate(@RequestParam String id, @RequestParam String timezone) {
-		return service.getNextThreeFixturesById(id, timezone);
+	public List<FixturesListByDate> getNextThreeFixtureById(@RequestParam String id) {
+		return service.getNextThreeFixturesById(id, "Europe/Istanbul");
 	}
 
 	@GetMapping("/")
@@ -83,8 +83,8 @@ public class FixtureController {
 
 	@GetMapping("/team")
 	public List<FixturesListByDate> getFixtureByTeamFilterOfSeason(@RequestParam String id,
-			@RequestParam String timezone, @RequestParam int season) {
-		return service.getFixtureByTeamFilterOfSeason(id, timezone, season);
+			 @RequestParam int season) {
+		return service.getFixtureByTeamFilterOfSeason(id, "Europe/Istanbul", season);
 	}
 
 	@GetMapping(value = "/events")

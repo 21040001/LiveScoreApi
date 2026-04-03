@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.APi.LiveScore.model.TeamDto;
 import com.APi.LiveScore.model.teamsModel.TeamSquad;
 import com.APi.LiveScore.model.teamsModel.TeamStatistics;
-import com.APi.LiveScore.model.teamsModel.Teams;
 import com.APi.LiveScore.service.controllerService.TeamsService;
 
 @RestController

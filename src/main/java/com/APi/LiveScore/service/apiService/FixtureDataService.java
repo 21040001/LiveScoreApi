@@ -264,7 +264,7 @@ public class FixtureDataService {
 	public List<FixtureModel> getNextThreeFixturesByTeamId(String id, String timezone) {
 
 		try {
-			return api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("team", id).queryParam("next", 3).queryParam("timezone", timezone).build(),
+			return api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("team", id).queryParam("next", 5).queryParam("timezone", timezone).build(),
 					new ParameterizedTypeReference<ApiResponse<List<FixtureModel>>>() {
 					}).map(ApiResponse::getResponse).blockOptional()
 					.orElseThrow(() -> new RuntimeException("No statistics found for fixture id: "));
