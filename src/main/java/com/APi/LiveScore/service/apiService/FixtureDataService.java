@@ -1,5 +1,6 @@
 package com.APi.LiveScore.service.apiService;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +51,7 @@ public class FixtureDataService {
 				.queryParam("timezone", timezone).build(), typeRef).map(apiResponse -> {
 					List<FixtureModel> list = apiResponse.getResponse();
 					if (list == null || list.isEmpty()) {
-						throw new RuntimeException("No fixtures found");
+						list = Collections.emptyList();
 					}
 					return list;
 				});
