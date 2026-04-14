@@ -226,7 +226,7 @@ public class FixtureDataService {
 	public List<H2H> getH2HByTeamsId(String awayTeamId, String homeTeamId) {
 
 		try {
-			return api.get(uriBuilder -> uriBuilder.path("/fixtures/headtohead").queryParam("h2h", awayTeamId+"-"+homeTeamId).build(),
+			return api.get(uriBuilder -> uriBuilder.path("/fixtures/headtohead").queryParam("h2h", awayTeamId+"-"+homeTeamId).queryParam("last", "5").build(),
 					new ParameterizedTypeReference<ApiResponse<List<H2H>>>() {
 					}).map(ApiResponse::getResponse).blockOptional()
 					.orElseThrow(() -> new RuntimeException("No statistics found for fixture id: "));
