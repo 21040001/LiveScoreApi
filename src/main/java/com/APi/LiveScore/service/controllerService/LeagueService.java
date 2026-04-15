@@ -34,7 +34,7 @@ public class LeagueService {
 		return data.getStandingByLeague(league, season).block().getFirst();
 	}
 	
-	@Cacheable(value = "teamLeague", key = "#league + '|' + #season")
+	@Cacheable(value = "teamLeague", key = "#teamId")
 	public List<League> getStandingByLeague(int teamId) {
 		return SectionGroupedUtil.getLeaguesByTeam(data.getLeaguesByTeam(teamId).block());
 	}
