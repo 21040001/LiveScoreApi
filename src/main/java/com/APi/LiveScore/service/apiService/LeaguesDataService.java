@@ -74,4 +74,19 @@ public class LeaguesDataService {
 					return list;
 				});
 	}
+    
+    public Mono<List<Leagues>> getLeaguesByTeam(int teamId){
+    	ParameterizedTypeReference<ApiResponse<List<Leagues>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<Leagues>>>() {
+		};
+
+		return api.get(uriBuilder -> uriBuilder.path("/leagues").queryParam("team", teamId)
+				.build(), typeRef).map(apiResponse -> {
+					List<Leagues> list = apiResponse.getResponse();
+					if (list == null || list.isEmpty()) {
+						throw new RuntimeException("No leagues found");
+					}
+					System.out.println(list.size());
+					return list;
+				});
+    }
 }

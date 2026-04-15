@@ -7,9 +7,11 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import com.APi.LiveScore.model.league.StandingModel;
+import com.APi.LiveScore.model.league.League;
 import com.APi.LiveScore.model.league.Leagues;
 import com.APi.LiveScore.model.playerAndCoach.PlayerStatistics;
 import com.APi.LiveScore.service.apiService.LeaguesDataService;
+import com.APi.LiveScore.utils.SectionGroupedUtil;
 
 @Component
 public class LeagueService {
@@ -30,5 +32,10 @@ public class LeagueService {
 	@Cacheable(value = "leagueStandings", key = "#league + '|' + #season")
 	public StandingModel getStandingByLeague(String league, String season) {
 		return data.getStandingByLeague(league, season).block().getFirst();
+	}
+	
+	@Cacheable(value = "teamLeague", key = "#league + '|' + #season")
+	public List<League> getStandingByLeague(int teamId) {
+		return SectionGroupedUtil.getLeaguesByTeam(data.getLeaguesByTeam(teamId).block());
 	}
 }

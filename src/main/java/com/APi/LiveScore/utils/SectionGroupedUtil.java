@@ -1,5 +1,6 @@
 package com.APi.LiveScore.utils;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import com.APi.LiveScore.dto.FixturesListByDate;
 import com.APi.LiveScore.dto.SectionFixtureListDto;
+import com.APi.LiveScore.model.league.League;
+import com.APi.LiveScore.model.league.Leagues;
 import com.APi.LiveScore.service.controllerService.FixtureService;
 
 @Service
@@ -133,4 +136,15 @@ public class SectionGroupedUtil {
 
         return allSections.subList(start, end);
     }
+    
+    public static List<League> getLeaguesByTeam(List<Leagues> leagues) {
+    	List<League> filteredLeagues = new ArrayList<League>();
+    	
+    	leagues.forEach(league -> {
+    		filteredLeagues.add(league.getLeague());
+    	});
+    	
+        return filteredLeagues;
+    }
+    
 }

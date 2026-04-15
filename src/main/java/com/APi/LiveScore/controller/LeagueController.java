@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.APi.LiveScore.model.league.StandingModel;
+import com.APi.LiveScore.model.league.League;
 import com.APi.LiveScore.model.league.Leagues;
 import com.APi.LiveScore.model.playerAndCoach.PlayerStatistics;
 import com.APi.LiveScore.service.controllerService.LeagueService;
@@ -33,5 +34,10 @@ public class LeagueController {
 	@GetMapping("/standing")
 	public StandingModel getStandingByLeague(@RequestParam String league, @RequestParam String season) {
 		return service.getStandingByLeague(league, season);
+	}
+	
+	@GetMapping("/team")
+	public List<League> getStandingByLeague(@RequestParam int teamId) {
+		return service.getStandingByLeague(teamId);
 	}
 }
