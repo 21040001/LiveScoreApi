@@ -37,7 +37,12 @@ public class LeagueController {
 	}
 	
 	@GetMapping("/team")
-	public List<League> getStandingByLeague(@RequestParam int teamId) {
-		return service.getStandingByLeague(teamId);
+	public List<League> getLeagueByTeam(@RequestParam int teamId) {
+		return service.getLeagueByTeam(teamId);
+	}
+	
+	@GetMapping("/active/team")
+	public List<League> getActiveLeagueByTeam(@RequestParam int teamId) {
+		return service.getActiveLeaguesByTeamAndSeason(teamId);
 	}
 }

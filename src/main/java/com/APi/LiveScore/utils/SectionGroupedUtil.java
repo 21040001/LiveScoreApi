@@ -147,4 +147,11 @@ public class SectionGroupedUtil {
         return filteredLeagues;
     }
     
+    public static List<League> getActiveLeaguesByTeamAndSeason(List<Leagues> leagues) {
+        return leagues.stream()
+            .filter(leagueWrapper -> leagueWrapper.getSeasons().stream()
+                .anyMatch(season -> season.isCurrent())) // Sadece current: true olan sezonu içeren ligleri al
+            .map(Leagues::getLeague) // Leagues objesinden League (id, name, logo) objesine geçiş yap
+            .collect(Collectors.toList());
+    }
 }
