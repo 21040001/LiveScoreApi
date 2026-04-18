@@ -32,7 +32,7 @@ public class TeamController {
 	}
 	
 	@GetMapping("/statistics")
-	public TeamStatistics getTeamStatisticsByIdAndSeasonAndLeague(@RequestParam String teamId,@RequestParam String league,@RequestParam int season){
-		return service.getTeamStatisticsByIdAndSeasonAndLeague(teamId, league, season);
+	public List<TeamStatistics> getTeamStatisticsByIdAndSeasonAndLeague(@RequestParam String teamId,@RequestParam int season){
+		return service.getTeamStatisticsByIdAndSeasonAndLeague(teamId, season);
 	}
 }

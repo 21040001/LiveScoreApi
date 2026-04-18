@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import com.APi.LiveScore.dto.PlayerDto;
 import com.APi.LiveScore.dto.TeamSquadDto;
 import com.APi.LiveScore.model.TeamDto;
+import com.APi.LiveScore.model.league.League;
+import com.APi.LiveScore.model.league.Leagues;
 import com.APi.LiveScore.model.playerAndCoach.Player;
 import com.APi.LiveScore.model.teamsModel.TeamSquad;
 import com.APi.LiveScore.model.teamsModel.TeamStatistics;
@@ -21,6 +23,8 @@ public class TeamsService {
 
 	@Autowired
 	private TeamsDataService dataService;
+	@Autowired
+	private LeagueService leagueService;
 	
 	@Cacheable(value = "teamInfoCacheById", key = "#id")
 	public List<Teams> getTeamInfoById(String id) {
@@ -33,8 +37,16 @@ public class TeamsService {
 	}
 	
 	@Cacheable(value = "teamSattisticsCacheById", key = "#teamId")
-	public TeamStatistics getTeamStatisticsByIdAndSeasonAndLeague(String teamId, String league, int season) {
-		return dataService.getTeamStatisticsByIdAndSeasonAndLeague(teamId, season, league).block();
+	public List<TeamStatistics> getTeamStatisticsByIdAndSeasonAndLeague(String teamId, int season) {
+		List<League> leagues= leagueService.getActiveLeaguesByTeamAndSeason(Integer.valueOf(teamId));
+		List<TeamStatistics> listStat=new ArrayList<>();
+		
+		for (League l : leagues) {
+			TeamStatistics statistics =	dataService.getTeamStatisticsByIdAndSeasonAndLeague(teamId, season, String.valueOf(l.getId())).block();
+			listStat.add(statistics);
+		}
+		
+		return listStat;
 	}
 	
 	@Cacheable(value = "teamDtoInfoCacheById", key = "#id")
