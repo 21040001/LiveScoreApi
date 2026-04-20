@@ -21,8 +21,9 @@ public class FootballNotificationManager {
 	private final FavoriteService favService = new FavoriteService();
 
 	public void processEvents(List<FixtureModel> currentFixtures) {
+		System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
 		for (FixtureModel match : currentFixtures) {
-			String matchId = match.getFixture().getId();
+			String matchId = String.valueOf(match.getFixture().getId());
 			int currentEventCount = match.getEvents() != null ? match.getEvents().size() : 0;
 
 			// 1. Bu maç daha önce kaydedilmiş mi ve yeni event var mı?
@@ -37,6 +38,7 @@ public class FootballNotificationManager {
 					// 2. Bildirimi tetikle
 					handleNewEvent(match, lastEvent);
 				}
+				
 			}
 
 			// 3. Durumu güncelle
@@ -45,15 +47,15 @@ public class FootballNotificationManager {
 	}
 
 	private void handleNewEvent(FixtureModel match, Events event) {
+		System.out.println("Yeni event: " + event.getType() + " - " + event.getPlayer().getName());
 		String playerName = (event.getPlayer() != null && event.getPlayer().getName() != null)
 				? event.getPlayer().getName()
 				: "";
 		String body = event.getType() + ": " + playerName + " (" + event.getTime().getElapsed() + "')";
 
 		// 4. Bu takımları favorileyen kullanıcıları bul ve bildirimi gönder
-		List<String> tokens = favService.getAllFcmTokensByTeamId(match.getTeams().getHome().getId());
-		tokens.addAll(favService.getAllFcmTokensByTeamId(match.getTeams().getAway().getId()));
-
+		List<String> tokens = new java.util.ArrayList<>();
+		tokens.add("c5VEOgNhSzmbOpHliz9cY2:APA91bGt1bDzz2ORJ0jdfbCPLa398q-ZEXecSCgAkyDHxNy2BihbqfoaT_JHXIpHee2OERTk38QY6A51q-yVlwdlJ0IYOrBvzKZtwXZUvR2qqokrQwnB6_s");
 		fcmService.sendMulticastNotification(tokens, playerName, body);
 	}
 }

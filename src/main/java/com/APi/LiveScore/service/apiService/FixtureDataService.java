@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.scheduling.annotation.EnableScheduling;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.APi.LiveScore.dto.api.ApiResponse;
@@ -20,13 +19,12 @@ import com.APi.LiveScore.notification.FootballNotificationManager;
 import reactor.core.publisher.Mono;
 
 @Service
-@EnableScheduling
 public class FixtureDataService {
 
 	@Autowired
 	private BaseApiService api;
 
-	private final FootballNotificationManager processor = new FootballNotificationManager();
+	
 
 	public Mono<List<FixtureModel>> getFixtureByDate(String date, String timezone) {
 
@@ -281,18 +279,20 @@ public class FixtureDataService {
 		}
 	}
 
-	// butun anli maclar alinir bu sekilde apide guncel veriler tulur
+	public Mono<List<FixtureModel>> getAllLiveFixtures() {
 
-	@Scheduled(fixedRate = 30000)
-	public void fetchJob() {
-		ParameterizedTypeReference<ApiResponse<List<FixtureModel>>> typeRef = new ParameterizedTypeReference<>() {
+		ParameterizedTypeReference<ApiResponse<List<FixtureModel>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<FixtureModel>>>() {
 		};
 
-		api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("live", "all").build(), typeRef)
-				.map(ApiResponse::getResponse).subscribe(
-						// VERİ GELDİĞİNDE DİĞER SINIFA PASLIYORUZ
-						fixtures -> processor.processEvents(fixtures),
-						error -> System.err.println("Bağlantı Hatası: " + error.getMessage()));
-	}
+		return api.get(uriBuilder -> uriBuilder.path("/fixtures").queryParam("live", "all").build(), typeRef)
+				.map(apiResponse -> {
 
+					List<FixtureModel> list = apiResponse.getResponse();
+					if (list == null || list.isEmpty()) {
+						return list;
+					}
+					System.out.println(list.size());
+					return list;
+				});
+	}
 }

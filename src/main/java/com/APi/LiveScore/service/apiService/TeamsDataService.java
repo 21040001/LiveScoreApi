@@ -27,9 +27,7 @@ public class TeamsDataService {
 			return api.get(uriBuilder -> uriBuilder.path("/teams").queryParam("id", id).build(), typeRef)
 					.map(apiResponse -> {
 						List<Teams> list = apiResponse.getResponse();
-						if (list == null || list.isEmpty()) {
-							throw new RuntimeException("No fixtures found");
-						}
+						
 						return list;
 					});
 		} catch (Exception e) {
