@@ -22,10 +22,8 @@ public class NotificationDataService {
 	
 	@Scheduled(fixedRate = 5000)
 	private void getAllLiveFixtures() {
-		LocalDate today = LocalDate.now();
-		//List<FixtureModel> fixtures = api.getFixtureByDate(String.valueOf(today), "Europe/Istanbul").block();
-		System.out.println(today);
-		//processor.processEvents(fixtures);
+		List<FixtureModel> fixtures = api.getAllLiveFixtures().block();
+		processor.processEvents(fixtures);
 	}
 	
 }

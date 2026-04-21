@@ -13,12 +13,13 @@ import com.google.firebase.messaging.Notification;
 @Service
 public class FirebaseMessagingService {
 
-    public void sendMulticastNotification(List<String> tokens, String title, String body) {
+    public void sendMulticastNotification(List<String> tokens, String title, String body, String url) {
         if (tokens.isEmpty()) return;
 
         // Bildirim içeriğini oluştur
         Notification notification = Notification.builder()
             .setTitle(title)
+            .setImage(url)
             .setBody(body)
             .build();
 
@@ -26,6 +27,7 @@ public class FirebaseMessagingService {
         MulticastMessage message = MulticastMessage.builder()
             .addAllTokens(tokens)
             .setNotification(notification)
+            .putData("image", url)
             .putData("click_action", "FLUTTER_NOTIFICATION_CLICK") // Opsiyonel: Tıklayınca ne olsun?
             .build();
 

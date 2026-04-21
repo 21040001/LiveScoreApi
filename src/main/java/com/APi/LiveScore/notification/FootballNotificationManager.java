@@ -21,32 +21,40 @@ public class FootballNotificationManager {
 	private final FavoriteService favService = new FavoriteService();
 
 	public void processEvents(List<FixtureModel> currentFixtures) {
-		System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
-		for (FixtureModel match : currentFixtures) {
-			String matchId = String.valueOf(match.getFixture().getId());
-			int currentEventCount = match.getEvents() != null ? match.getEvents().size() : 0;
+	    System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
+	    
+	    for (FixtureModel match : currentFixtures) {
+	        String matchId = String.valueOf(match.getFixture().getId());
+	        List<Events> events = match.getEvents();
+	        int currentEventCount = (events != null) ? events.size() : 0;
 
-			// 1. Bu maç daha önce kaydedilmiş mi ve yeni event var mı?
-			if (lastEventCountMap.containsKey(matchId)) {
-				int previousCount = lastEventCountMap.get(matchId);
+	        // 1. Eğer hiç event yoksa bu maçı atla (Hatanın ana çözümü burası)
+	        if (currentEventCount == 0) {
+	            lastEventCountMap.put(matchId, 0);
+	            continue;
+	        }
 
-				if (currentEventCount > previousCount) {
-					// YENİ OLAY VAR!
-					// Son eklenen eventleri al (örneğin son 1 tane)
-					Events lastEvent = match.getEvents().get(currentEventCount - 1);
+	        // 2. Cache kontrolü: Bu maçı daha önce gördük mü?
+	        Integer previousCount = lastEventCountMap.get(matchId);
 
-					// 2. Bildirimi tetikle
-					handleNewEvent(match, lastEvent);
-				}
-				
-			}
+	        // Eğer maç ilk defa listeye girdiyse veya yeni bir event eklendiyse
+	        if (previousCount == null || currentEventCount > previousCount) {
+	            
+	            // Son eklenen eventi al (Artık currentEventCount 0 olamaz, güvenli)
+	            Events lastEvent = events.get(currentEventCount - 1);
 
-			// 3. Durumu güncelle
-			lastEventCountMap.put(matchId, currentEventCount);
-		}
+	            // 3. Bildirimi tetikle
+	            handleNewEvent(match, lastEvent, match.getTeams().getHome().getLogo());
+	        }else {
+	        	handleNewEvent(match, events.getFirst(), match.getTeams().getHome().getLogo());
+	        }
+
+	        // 4. Durumu güncelle
+	        lastEventCountMap.put(matchId, currentEventCount);
+	    }
 	}
 
-	private void handleNewEvent(FixtureModel match, Events event) {
+	private void handleNewEvent(FixtureModel match, Events event, String url) {
 		System.out.println("Yeni event: " + event.getType() + " - " + event.getPlayer().getName());
 		String playerName = (event.getPlayer() != null && event.getPlayer().getName() != null)
 				? event.getPlayer().getName()
@@ -55,7 +63,7 @@ public class FootballNotificationManager {
 
 		// 4. Bu takımları favorileyen kullanıcıları bul ve bildirimi gönder
 		List<String> tokens = new java.util.ArrayList<>();
-		tokens.add("c5VEOgNhSzmbOpHliz9cY2:APA91bGt1bDzz2ORJ0jdfbCPLa398q-ZEXecSCgAkyDHxNy2BihbqfoaT_JHXIpHee2OERTk38QY6A51q-yVlwdlJ0IYOrBvzKZtwXZUvR2qqokrQwnB6_s");
-		fcmService.sendMulticastNotification(tokens, playerName, body);
+		tokens.add("fbd_nROLTZONr5eFsR_g3Z:APA91bHTAy1WRzYXH8Sok0QUxNj1npPyZo9LWzyj0dYewN9kiWnJdSqtIMfTsPRz5xA9w5BM3DMpGuU5c86Esv1xrgGZrIwUSg-nAV7-IcmMWDZ9C2AAWLw");
+		fcmService.sendMulticastNotification(tokens, playerName, body, url);
 	}
 }
