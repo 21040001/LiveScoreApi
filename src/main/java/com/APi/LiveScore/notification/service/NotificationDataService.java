@@ -1,5 +1,7 @@
 package com.APi.LiveScore.notification.service;
 
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +20,12 @@ public class NotificationDataService {
 	@Autowired
 	private FootballNotificationManager processor;
 	
-	@Scheduled(fixedRate = 3000)
+	@Scheduled(fixedRate = 5000)
 	private void getAllLiveFixtures() {
-		List<FixtureModel> fixtures = api.getAllLiveFixtures().block();
-		processor.processEvents(fixtures);
+		LocalDate today = LocalDate.now();
+		List<FixtureModel> fixtures = api.getFixtureByDate(String.valueOf(today), "Europe/Istanbul").block();
+		System.out.println(fixtures.size());
+		//processor.processEvents(fixtures);
 	}
 	
 }
