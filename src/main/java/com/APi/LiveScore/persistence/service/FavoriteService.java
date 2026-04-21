@@ -7,9 +7,9 @@ import org.springframework.stereotype.Service;
 import com.APi.LiveScore.persistence.entity.UserFavorite;
 import com.APi.LiveScore.persistence.repository.UserFavoriteRepository;
 
-@Service
+//@Service
 public class FavoriteService {
-	
+	/*
 	private UserFavoriteRepository user;
 	
 	public void addUserFavorite(UserFavorite userFavorite) {
@@ -27,6 +27,6 @@ public class FavoriteService {
 	public List<String> getAllFcmTokensByTeamId(Integer teamId) {
 		return user.findAllTokensByTeamId(teamId);
 	}
-
+*/
 	
 }

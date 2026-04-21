@@ -6,10 +6,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-@Entity
-@Table(name = "user_favorites")
+//@Entity
+//@Table(name = "user_favorites")
 public class UserFavorite {
-    @Id
+   /* @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -40,6 +40,6 @@ public class UserFavorite {
 	public void setFcmToken(String fcmToken) {
 		this.fcmToken = fcmToken;
 	}
-    
+    */
     
 }

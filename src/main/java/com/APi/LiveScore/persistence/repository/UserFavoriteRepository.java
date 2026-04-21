@@ -9,7 +9,10 @@ import org.springframework.stereotype.Repository;
 
 import com.APi.LiveScore.persistence.entity.UserFavorite;
 
-@Repository
+
+public interface UserFavoriteRepository{}
+
+/*@Repository
 public interface UserFavoriteRepository extends JpaRepository<UserFavorite, Long> {
 
     // 1. Temizleme İşlemi (ID ile silme zaten JpaRepository içinde 'deleteById' olarak var)
@@ -23,4 +26,4 @@ public interface UserFavoriteRepository extends JpaRepository<UserFavorite, Long
 
     // 3. Kullanıcının zaten bu takımı favorileyip favorilemediğini kontrol etmek için
     boolean existsByUserIdAndTeamId(String userId, Integer teamId);
-}
+}*/
