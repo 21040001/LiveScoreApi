@@ -1,6 +1,8 @@
 package com.APi.LiveScore.notification;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,13 @@ public class FirebaseMessagingService {
 
     public void sendMulticastNotification(List<String> tokens, String title, String body, String url) {
         if (tokens.isEmpty()) return;
+        
+     // Bildirim tıklandığında uygulamanın açılması için gereken data ayarları
+        Map<String, String> data = new HashMap<>();
+        data.put("click_action", "FLUTTER_NOTIFICATION_CLICK"); // Geriye dönük uyumluluk için
+        data.put("status", "done"); 
+        data.put("open_at", "MainActivity"); // Android tarafında hangi activity'nin açılacağı
+        data.put("navigation", "MatchDetail"); // Opsiyonel: Uygulama içinde yönlendirme yapmak istersen
 
         // Bildirim içeriğini oluştur
         Notification notification = Notification.builder()
@@ -28,7 +37,7 @@ public class FirebaseMessagingService {
             .addAllTokens(tokens)
             .setNotification(notification)
             .putData("image", url)
-            .putData("click_action", "FLUTTER_NOTIFICATION_CLICK") // Opsiyonel: Tıklayınca ne olsun?
+            .putAllData(data)
             .build();
 
         try {

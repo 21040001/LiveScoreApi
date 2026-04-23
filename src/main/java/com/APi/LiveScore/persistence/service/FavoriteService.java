@@ -2,31 +2,43 @@ package com.APi.LiveScore.persistence.service;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.APi.LiveScore.persistence.entity.UserFavorite;
-import com.APi.LiveScore.persistence.repository.UserFavoriteRepository;
+import com.APi.LiveScore.persistence.entity.PlayerJson;
+import com.APi.LiveScore.persistence.entity.TeamJson;
+import com.APi.LiveScore.persistence.entity.UserConfig;
+import com.APi.LiveScore.persistence.repository.UserStorageService;
 
-//@Service
+@Service
 public class FavoriteService {
-	/*
-	private UserFavoriteRepository user;
+	@Autowired
+	private UserStorageService userStorageService;
 	
-	public void addUserFavorite(UserFavorite userFavorite) {
-		user.save(userFavorite);
+	public List<UserConfig> getAllFavorites(){
+		return userStorageService.getUserWrapper();
 	}
 	
-	public void deleteUserFavorite(String userId, Integer teamId) {
-		user.deleteByUserIdAndTeamId(userId, teamId);
+	public void addUserFavorite(UserConfig userfavorite) {
+		userStorageService.saveOrUpdateUser(userfavorite);
 	}
 	
-	public boolean isFavorite(String userId, Integer teamId) {
-		return user.existsByUserIdAndTeamId(userId, teamId);
+	public void addTeamToUserTeamList(String userId, TeamJson team) {
+		userStorageService.addTeamToFavorites(userId, team);
 	}
 	
-	public List<String> getAllFcmTokensByTeamId(Integer teamId) {
-		return user.findAllTokensByTeamId(teamId);
+	public void addPlayerToUserPlayerList(String userId, PlayerJson player) {
+		userStorageService.addPlayerToFavorites(userId, player);
 	}
-*/
+	
+	public List<String> getTokensByTeamId(int teamId){
+		return userStorageService.getTokensByFavoriteTeam(teamId);
+	}
+	
+	public List<String> getTokensByPlayerId(int playerId){
+		return userStorageService.getTokensByFavoritePlayer(playerId);
+	}
+
+
 	
 }

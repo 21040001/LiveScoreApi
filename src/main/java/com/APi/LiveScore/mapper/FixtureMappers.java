@@ -3,6 +3,8 @@ package com.APi.LiveScore.mapper;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 import com.APi.LiveScore.dto.FixtureH2HDto;
 import com.APi.LiveScore.dto.FixtureStatsDto;
 import com.APi.LiveScore.dto.FixturesListByDate;
@@ -19,7 +21,12 @@ import com.APi.LiveScore.model.fixturesModel.TeamStatistics;
 import com.APi.LiveScore.model.playerAndCoach.Player;
 import com.APi.LiveScore.model.teamsModel.TeamSquad;
 
+@Service
 public class FixtureMappers {
+	
+	//@Autowired
+	//private DataSyncService service;
+	
 	static TeamSquadDto mapperSquad(List<TeamSquad> squads) {
 		TeamSquadDto squadDto = new TeamSquadDto();
 
@@ -75,12 +82,14 @@ public class FixtureMappers {
 	}
 	static List<String> mapperLastFixtureDto(List<FixtureModel> matches, String teamId) {
 		List<String> results = new ArrayList<>();
-
+		
 		int limit = Math.min(matches.size(), 5);
 
 		for (FixtureModel item : matches.subList(0, limit)) {
 			String result = "D"; // default
-
+			
+			
+			
 			if (item.getTeams().getHome().getId().toString().equals(teamId)) {
 				if (Boolean.TRUE.equals(item.getTeams().getHome().isWinner())) {
 					result = "W";
@@ -162,11 +171,16 @@ public class FixtureMappers {
 
 		return playersStatistic;
 	}
-	static public List<FixturesListByDate> mapperFixtur(List<FixtureModel> fixtures) {
+	public List<FixturesListByDate> mapperFixtur(List<FixtureModel> fixtures) {
 		List<FixturesListByDate> listFixture = new ArrayList<>();
 
 		for (FixtureModel fixture : fixtures) {
 			FixturesListByDate e = new FixturesListByDate();
+			
+			//arama cubuk veri besleme
+			//service.syncTeam(Long.valueOf(fixture.getTeams().getHome().getId()), fixture.getTeams().getHome().getName(), fixture.getTeams().getHome().getLogo());
+			//service.syncTeam(Long.valueOf(fixture.getTeams().getAway().getId()), fixture.getTeams().getAway().getName(), fixture.getTeams().getAway().getLogo());
+			
 			e.setId(fixture.getFixture().getId());
 			e.setLeague(fixture.getLeague().getName());
 			e.setAwayClub(fixture.getTeams().getAway().getName());

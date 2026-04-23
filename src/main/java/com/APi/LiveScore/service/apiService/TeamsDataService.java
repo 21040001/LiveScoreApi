@@ -36,6 +36,23 @@ public class TeamsDataService {
 		}
 	}
 	
+	public Mono<List<Teams>> getTeamByLeague(String leagueId, int season) {
+		ParameterizedTypeReference<ApiResponse<List<Teams>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<Teams>>>() {
+		};
+		try {
+
+			return api.get(uriBuilder -> uriBuilder.path("/teams").queryParam("league", leagueId).queryParam("season", season).build(), typeRef)
+					.map(apiResponse -> {
+						List<Teams> list = apiResponse.getResponse();
+						
+						return list;
+					});
+		} catch (Exception e) {
+			System.err.println("Error fetching events: " + e.getMessage());
+			return Mono.empty(); // Hata durumunda boş liste
+		}
+	}
+	
 	public Mono<List<TeamSquad>> getSquadByTeamId(String id) {
 		ParameterizedTypeReference<ApiResponse<List<TeamSquad>>> typeRef = new ParameterizedTypeReference<ApiResponse<List<TeamSquad>>>() {
 		};

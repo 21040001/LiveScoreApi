@@ -20,7 +20,7 @@ public class NotificationDataService {
 	@Autowired
 	private FootballNotificationManager processor;
 	
-	@Scheduled(fixedRate = 5000)
+	@Scheduled(fixedRate = 20000)
 	private void getAllLiveFixtures() {
 		List<FixtureModel> fixtures = api.getAllLiveFixtures().block();
 		processor.processEvents(fixtures);

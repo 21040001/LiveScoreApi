@@ -1,0 +1,24 @@
+{
+  "lastId" : 0,
+  "users" : [ {
+    "userId" : 1,
+    "deviceToken" : "fbd_nROLTZONr5eFsR_g3Z:APA91bHTAy1WRzYXH8Sok0QUxNj1npPyZo9LWzyj0dYewN9kiWnJdSqtIMfTsPRz5xA9w5BM3DMpGuU5c86Esv1xrgGZrIwUSg-nAV7-IcmMWDZ9C2AAWLw",
+    "favorites" : {
+      "teams" : [ {
+        "id" : 439,
+        "name" : "barcelona"
+      }, {
+        "id" : 678,
+        "name" : "Real Madrid"
+      } ],
+      "players" : [ {
+        "id" : 678,
+        "name" : "Messi"
+      } ]
+    },
+    "settings" : {
+      "notificationsEnabled" : true,
+      "language" : "tr"
+    }
+  } ]
+}

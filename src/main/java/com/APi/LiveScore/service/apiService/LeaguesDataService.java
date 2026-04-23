@@ -7,7 +7,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
 import com.APi.LiveScore.dto.api.ApiResponse;
-import com.APi.LiveScore.model.fixturesModel.FixtureModel;
 import com.APi.LiveScore.model.league.StandingModel;
 import com.APi.LiveScore.model.league.Leagues;
 import com.APi.LiveScore.model.playerAndCoach.PlayerStatistics;

@@ -27,25 +27,27 @@ public class FixtureService {
 
 	@Autowired
 	private FixtureDataService api;
+	@Autowired 
+	private FixtureMappers mapper;
 
 	/* ========================= FIXTURE LIST ========================= */
 
 	@Cacheable(value = "fixturesByDate", key = "#date + '|' + #timezone")
 	public List<FixturesListByDate> getFixturesByDate(String date, String timezone) {
 		List<FixtureModel> fixtures = api.getFixtureByDate(date, timezone).block();
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 	
 	@Cacheable(value = "lastFiveFixturesById", key = "#id + '|' + #timezone")
 	public List<FixturesListByDate> getLastFiveFixturesById(String id, String timezone) {
 		List<FixtureModel> fixtures = api.getLastFiveFixturesByTeamId(id, timezone);
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 	
 	@Cacheable(value = "nextThreeFixturesByDate", key = "#id + '|' + #timezone")
 	public List<FixturesListByDate> getNextThreeFixturesById(String id, String timezone) {
 		List<FixtureModel> fixtures = api.getNextThreeFixturesByTeamId(id, timezone);
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 
 	@Cacheable(value = "fixturesByTeamSeason", key = "#id + '|' + #season + '|' + #timezone")
@@ -54,7 +56,7 @@ public class FixtureService {
 
 		List<FixtureModel> fixtures =
 				api.getFixtureByTeamFilterOfSeason(id, timezone, season).block();
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 	@Cacheable(value = "lastFixtureResults", key = "#id + '|' + #timezone + '|' + #season") public List<FixtureModel> getLastFixturesResults(String teamId, int season, String leagueId, int countLastes) { 
 		return api.getLastFixturesByTeamId(teamId, season, leagueId, countLastes); 
@@ -74,7 +76,7 @@ public class FixtureService {
 
 		List<FixtureModel> fixtures =
 				api.getFixtureByLeague(id, season).block();
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 	
 	@Cacheable(
@@ -86,7 +88,7 @@ public class FixtureService {
 
 			List<FixtureModel> fixtures =
 					api.getNextFiveFixtureByLeague(id, season).block();
-			return FixtureMappers.mapperFixtur(fixtures);
+			return mapper.mapperFixtur(fixtures);
 		}
 
 	@Cacheable(value = "fixturesByLeagueSeason", key = "#id + '|' + #season + '|' + #timezone")
@@ -95,7 +97,7 @@ public class FixtureService {
 
 		List<FixtureModel> fixtures =
 				api.getFixtureByLeagueFilterOfSeason(id, season, timezone).block();
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 
 	@Cacheable(
@@ -107,7 +109,7 @@ public class FixtureService {
 
 		List<FixtureModel> fixtures =
 				api.getFixtureByLeagueAndTeam(teamId, season, leagueId, timezone).block();
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 
 	@Cacheable(value = "fixturesByPlayerSeason", key = "#id + '|' + #season + '|' + #timezone")
@@ -116,7 +118,7 @@ public class FixtureService {
 
 		List<FixtureModel> fixtures =
 				api.getFixtureByPlayer(id, season, timezone).block();
-		return FixtureMappers.mapperFixtur(fixtures);
+		return mapper.mapperFixtur(fixtures);
 	}
 
 	/* ========================= EVENTS ========================= */
