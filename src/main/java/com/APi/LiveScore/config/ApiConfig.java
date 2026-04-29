@@ -7,6 +7,7 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -38,22 +39,34 @@ public class ApiConfig {
     @Value("${app.api.timeout}")
     private int timeout;
     
-    @Bean
+    @Bean(name = "cacheManager")
+    @Primary
     public CacheManager cacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCacheNames(Arrays.asList("teamActiveLeague","teamLeague","nextFiveFixturesByLeagueRange","leagueById","playerSeasons","coach","taransfers","playerStatistic","player","leagueStandings","leagueTopScorer","nextThreeFixturesByDate","lastFiveFixturesById","teamInfoCacheById","teamSattisticsCacheById","teamDtoInfoCacheById","teamSquadCacheById","fixtureH2H","lastFixtureResults","fixturePlayerStatistics","fixtureStatistics","fixtureLineups","fixtureEvents","fixturesByPlayerSeason","fixturesByLeagueAndTeam","fixturesByLeagueSeason","fixturesByLeagueRange","fixtureById","fixturesByTeamSeason","fixturesByDate"));
-        cacheManager.setCaffeine(caffeineCacheBuilder());
+        cacheManager.setCaffeine(caffeineCacheBuilder(30));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
     }
 
-    Caffeine<Object, Object> caffeineCacheBuilder() {
+    @Bean(name = "repoCacheManager")
+    public CacheManager repoCacheManager() {
+        CaffeineCacheManager cacheManager = new CaffeineCacheManager();
+        cacheManager.setCacheNames(Arrays.asList("tokensByFavoritePlayer","tokensByFavoriteTeam"));
+        cacheManager.setCaffeine(caffeineCacheBuilder(60));
+        cacheManager.setAsyncCacheMode(false);
+        return cacheManager;
+    }
+    
+    Caffeine<Object, Object> caffeineCacheBuilder(int time ) {
         return Caffeine.newBuilder()
                 .initialCapacity(100)
                 .maximumSize(1000)
-                .expireAfterWrite(30, TimeUnit.MINUTES)
+                .expireAfterWrite(time, TimeUnit.MINUTES)
                 .recordStats();
     }
+    
+    
     
     @Bean
     public WebClient footballApiWebClient() {

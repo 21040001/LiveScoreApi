@@ -6,16 +6,15 @@ import com.APi.LiveScore.persistence.entity.Favorites;
 
 import com.APi.LiveScore.persistence.entity.PlayerJson;
 import com.APi.LiveScore.persistence.entity.TeamJson;
-import com.APi.LiveScore.persistence.entity.TeamList;
 import com.APi.LiveScore.persistence.entity.UserConfig;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserStorageService {
@@ -104,12 +103,14 @@ public class UserStorageService {
 	}
 
 	// 5. OYUNCU TAKİPÇİ TOKENLARINI ÇEKME
+	@Cacheable(value = "tokensByFavoritePlayer", key = "#playerId", cacheManager = "repoCacheManager")
 	public List<String> getTokensByFavoritePlayer(int playerId) {
 	    System.out.println("DB Sorgusu: Player ID " + playerId + " için tokenlar çekiliyor...");
 	    return userRepository.findTokensByFavoritePlayer(playerId);
 	}
 
 	// 6. TAKIM TAKİPÇİ TOKENLARINI ÇEKME
+	@Cacheable(value = "tokensByFavoriteTeam", key = "#teamId", cacheManager = "repoCacheManager")
 	public List<String> getTokensByFavoriteTeam(int teamId) {
 	    System.out.println("DB Sorgusu: Team ID " + teamId + " için tokenlar çekiliyor...");
 	    return userRepository.findTokensByFavoriteTeam(teamId);

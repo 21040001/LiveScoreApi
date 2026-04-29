@@ -57,53 +57,62 @@ public class FootballNotificationManager {
 	}
 
 	private void handleNewEvent(FixtureModel match, Events event, String url) {
-    // 1. Olay tipine göre emoji ve başlık belirleme
+    // 1. Temel Değişkenler
     String eventType = (event.getType() != null) ? event.getType() : "Gelişme";
     String emoji = "📢";
     String title = "Maç Gelişmesi";
-
- // 2. Oyuncu ismini güvenli al
-    String playerName = (event.getPlayer() != null && event.getPlayer().getName() != null)
-            ? event.getPlayer().getName()
-            : "";
+    String body = "";
     
-    // Olay tipine göre özelleştirme
-    switch (eventType) {
-        case "Goal":
-            emoji = "⚽";
-            title = "GOOOOOL! " + playerName;
-            break;
-        case "Card":
-            String detail = (event.getDetail() != null) ? event.getDetail() : "";
-            emoji = detail.contains("Yellow") ? "🟨" : "🟥";
-            title = detail.contains("Yellow") ? "Sarı Kart" : "Kırmızı Kart!";
-            break;
-        case "subst":
-            emoji = "🔄";
-            title = "Oyuncu Değişikliği";
-            break;
-        case "Var":
-            emoji = "🖥️";
-            title = "VAR Kontrolü";
-            break;
-    }
-
+    String playerName = (event.getPlayer() != null) ? event.getPlayer().getName() : "Bilinmeyen Oyuncu";
+    String time = event.getTime().getElapsed() + (event.getTime().getElapsed()) + "'";
     
-
-    // 3. Skor ve Takım Bilgisi
     String homeTeam = match.getTeams().getHome().getName();
     String awayTeam = match.getTeams().getAway().getName();
     Integer homeGoals = match.getGoals().getHome();
     Integer awayGoals = match.getGoals().getAway();
-    String time = event.getTime().getElapsed() + "'";
 
-    // 4. Gövde Metni (Daha estetik bir dizilim)
-    // Örn: ⚽ Goal: Kerem Aktürkoğlu (45')
-    //      🏁 Galatasaray 1 - 0 Fenerbahçe
-    String body = String.format("(%s)\n🏁 %s %d - %d %s", 
-                     time, homeTeam, homeGoals, awayGoals, awayTeam);
+    // 2. Olay Tipine Göre Detaylı Özelleştirme
+    switch (eventType) {
+        case "Goal":
+            title = homeTeam + " - " + awayTeam;
+            body = homeGoals + "-" + awayGoals +" " + playerName +" " + time+"` ("+event.getDetail()+")";
+            		
+            break;
 
-    // --- ID ve Token işlemleri (Senin mevcut mantığın) ---
+        case "Card":
+            String detail = (event.getDetail() != null) ? event.getDetail() : "";
+            boolean isYellow = detail.contains("Yellow");
+            emoji = isYellow ? "🟨" : "🟥";
+            title = isYellow ? "Red Card: " + playerName + " "+ time : "Yellow Card: " + playerName + " "+ time;
+            body = String.format("🏁 %s %d - %d %s", 
+                                 homeTeam, homeGoals, awayGoals, awayTeam);
+            break;
+
+        case "subst":
+            emoji = "🔄";
+            title = homeTeam +" "+ homeGoals + " - " + awayGoals + " " + awayTeam;
+            // Giren ve çıkan oyuncu bilgisini alalım
+            String playerOut = (event.getPlayer() != null) ? event.getPlayer().getName() : "?";
+            String playerIn = (event.getAssist() != null) ? event.getAssist().getName() : "?";
+            body = String.format("%s 🔼 In: %s\n🔽 Out: %s", 
+                                time, playerIn, playerOut);
+            break;
+
+        case "Var":
+            emoji = "🖥️";
+            title = "VAR Kontrolü";
+            String varDetail = (event.getDetail() != null) ? event.getDetail() : "Karar bekleniyor...";
+            body = String.format("%s Olay: %s\n🏁 %s %s - %s %s", 
+                                time, varDetail, homeTeam, homeGoals, awayGoals, awayTeam);
+            break;
+            
+        default:
+            body = String.format("%s (%s)\n🏁 %s %d - %d %s", 
+                                time, eventType, homeTeam, homeGoals, awayGoals, awayTeam);
+            break;
+    }
+
+    // 3. ID ve Token İşlemleri (Mevcut mantığınla devam ediyor)
     Integer playerId = null;
     if (event.getPlayer() != null && event.getPlayer().getId() != null) {
         try {
@@ -122,11 +131,9 @@ public class FootballNotificationManager {
     if (awayTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
     List<String> allTokens = new ArrayList<>(uniqueTokens);
-    // Test Token
-    //allTokens.add("fbd_nROLTZONr5eFsR_g3Z:APA91bHTAy1WRzYXH8Sok0QUxNj1npPyZo9LWzyj0dYewN9kiWnJdSqtIMfTsPRz5xA9w5BM3DMpGuU5c86Esv1xrgGZrIwUSg-nAV7-IcmMWDZ9C2AAWLw");
     
     if (!allTokens.isEmpty()) {
-        fcmService.sendMulticastNotification(allTokens, emoji + " " + title, body, url);
+        fcmService.sendMulticastNotification(allTokens, title, body, url);
     }
 }
 }
