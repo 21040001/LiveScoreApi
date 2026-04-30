@@ -57,83 +57,79 @@ public class FootballNotificationManager {
 	}
 
 	private void handleNewEvent(FixtureModel match, Events event, String url) {
-    // 1. Temel Değişkenler
-    String eventType = (event.getType() != null) ? event.getType() : "Gelişme";
-    String emoji = "📢";
-    String title = "Maç Gelişmesi";
-    String body = "";
-    
-    String playerName = (event.getPlayer() != null) ? event.getPlayer().getName() : "Bilinmeyen Oyuncu";
-    String time = event.getTime().getElapsed() + (event.getTime().getElapsed()) + "'";
-    
-    String homeTeam = match.getTeams().getHome().getName();
-    String awayTeam = match.getTeams().getAway().getName();
-    Integer homeGoals = match.getGoals().getHome();
-    Integer awayGoals = match.getGoals().getAway();
+		// 1. Temel Değişkenler
+		String eventType = (event.getType() != null) ? event.getType() : "Gelişme";
+		String emoji = "📢";
+		String title = "Maç Gelişmesi";
+		String body = "";
 
-    // 2. Olay Tipine Göre Detaylı Özelleştirme
-    switch (eventType) {
-        case "Goal":
-            title = homeTeam + " - " + awayTeam;
-            body = homeGoals + "-" + awayGoals +" " + playerName +" " + time+"` ("+event.getDetail()+")";
-            		
-            break;
+		String playerName = (event.getPlayer() != null) ? event.getPlayer().getName() : "Bilinmeyen Oyuncu";
+		String time = event.getTime().getElapsed() + (event.getTime().getElapsed()) + "'";
 
-        case "Card":
-            String detail = (event.getDetail() != null) ? event.getDetail() : "";
-            boolean isYellow = detail.contains("Yellow");
-            emoji = isYellow ? "🟨" : "🟥";
-            title = isYellow ? "Red Card: " + playerName + " "+ time : "Yellow Card: " + playerName + " "+ time;
-            body = String.format("🏁 %s %d - %d %s", 
-                                 homeTeam, homeGoals, awayGoals, awayTeam);
-            break;
+		String homeTeam = match.getTeams().getHome().getName();
+		String awayTeam = match.getTeams().getAway().getName();
+		Integer homeGoals = match.getGoals().getHome();
+		Integer awayGoals = match.getGoals().getAway();
 
-        case "subst":
-            emoji = "🔄";
-            title = homeTeam +" "+ homeGoals + " - " + awayGoals + " " + awayTeam;
-            // Giren ve çıkan oyuncu bilgisini alalım
-            String playerOut = (event.getPlayer() != null) ? event.getPlayer().getName() : "?";
-            String playerIn = (event.getAssist() != null) ? event.getAssist().getName() : "?";
-            body = String.format("%s 🔼 In: %s\n🔽 Out: %s", 
-                                time, playerIn, playerOut);
-            break;
+		// 2. Olay Tipine Göre Detaylı Özelleştirme
+		switch (eventType) {
+		case "Goal":
+			title = homeTeam + " - " + awayTeam;
+			body = homeGoals + "-" + awayGoals + " " + playerName + " " + time + "` (" + event.getDetail() + ")";
 
-        case "Var":
-            emoji = "🖥️";
-            title = "VAR Kontrolü";
-            String varDetail = (event.getDetail() != null) ? event.getDetail() : "Karar bekleniyor...";
-            body = String.format("%s Olay: %s\n🏁 %s %s - %s %s", 
-                                time, varDetail, homeTeam, homeGoals, awayGoals, awayTeam);
-            break;
-            
-        default:
-            body = String.format("%s (%s)\n🏁 %s %d - %d %s", 
-                                time, eventType, homeTeam, homeGoals, awayGoals, awayTeam);
-            break;
-    }
+			break;
 
-    // 3. ID ve Token İşlemleri (Mevcut mantığınla devam ediyor)
-    Integer playerId = null;
-    if (event.getPlayer() != null && event.getPlayer().getId() != null) {
-        try {
-            playerId = Integer.valueOf(String.valueOf(event.getPlayer().getId()));
-        } catch (NumberFormatException e) {
-            System.err.println("Player ID hatası: " + event.getPlayer().getId());
-        }
-    }
+		case "Card":
+			String detail = (event.getDetail() != null) ? event.getDetail() : "";
+			boolean isYellow = detail.contains("Yellow");
+			emoji = isYellow ? "🟨" : "🟥";
+			title = isYellow ? "Red Card: " + playerName + " " + time : "Yellow Card: " + playerName + " " + time;
+			body = String.format("🏁 %s %d - %d %s", homeTeam, homeGoals, awayGoals, awayTeam);
+			break;
 
-    Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
-    Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
-    
-    Set<String> uniqueTokens = new HashSet<>();
-    if (playerId != null) uniqueTokens.addAll(favService.getTokensByPlayerId(playerId));
-    if (homeTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
-    if (awayTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
+		case "subst":
+			
+			return;
 
-    List<String> allTokens = new ArrayList<>(uniqueTokens);
-    
-    if (!allTokens.isEmpty()) {
-        fcmService.sendMulticastNotification(allTokens, title, body, url);
-    }
-}
+		case "Var":
+			emoji = "🖥️";
+			title = "VAR Kontrolü";
+			String varDetail = (event.getDetail() != null) ? event.getDetail() : "Karar bekleniyor...";
+			body = String.format("%s Olay: %s\n🏁 %s %s - %s %s", time, varDetail, homeTeam, homeGoals, awayGoals,
+					awayTeam);
+			break;
+
+		default:
+			body = String.format("%s (%s)\n🏁 %s %d - %d %s", time, eventType, homeTeam, homeGoals, awayGoals,
+					awayTeam);
+			break;
+		}
+
+		// 3. ID ve Token İşlemleri (Mevcut mantığınla devam ediyor)
+		Integer playerId = null;
+		if (event.getPlayer() != null && event.getPlayer().getId() != null) {
+			try {
+				playerId = Integer.valueOf(String.valueOf(event.getPlayer().getId()));
+			} catch (NumberFormatException e) {
+				System.err.println("Player ID hatası: " + event.getPlayer().getId());
+			}
+		}
+
+		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
+		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
+
+		Set<String> uniqueTokens = new HashSet<>();
+		if (playerId != null)
+			uniqueTokens.addAll(favService.getTokensByPlayerId(playerId));
+		if (homeTeamId != null)
+			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
+		if (awayTeamId != null)
+			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
+
+		List<String> allTokens = new ArrayList<>(uniqueTokens);
+
+		if (!allTokens.isEmpty()) {
+			fcmService.sendMulticastNotification(allTokens, title, body, url);
+		}
+	}
 }
