@@ -64,7 +64,7 @@ public class FootballNotificationManager {
 		String body = "";
 
 		String playerName = (event.getPlayer() != null) ? event.getPlayer().getName() : "Bilinmeyen Oyuncu";
-		String time = event.getTime().getElapsed() + (event.getTime().getElapsed()) + "'";
+		String time = (event.getTime().getElapsed()) + "'";
 
 		String homeTeam = match.getTeams().getHome().getName();
 		String awayTeam = match.getTeams().getAway().getName();
@@ -75,7 +75,7 @@ public class FootballNotificationManager {
 		switch (eventType) {
 		case "Goal":
 			title = homeTeam + " - " + awayTeam;
-			body = homeGoals + "-" + awayGoals + " " + playerName + " " + time + "` (" + event.getDetail() + ")";
+			body = homeGoals + "-" + awayGoals + " " + playerName + " " + time + " (" + event.getDetail() + ")";
 
 			break;
 
