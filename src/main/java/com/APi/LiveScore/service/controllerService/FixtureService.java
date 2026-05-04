@@ -32,7 +32,7 @@ public class FixtureService {
 
 	/* ========================= FIXTURE LIST ========================= */
 
-	@Cacheable(value = "fixturesByDate", key = "#date + '|' + #timezone")
+	@Cacheable(value = "fixturesByDate", key = "#date + '|' + #timezone", cacheManager = "fixtureCacheManager")
 	public List<FixturesListByDate> getFixturesByDate(String date, String timezone) {
 		List<FixtureModel> fixtures = api.getFixtureByDate(date, timezone).block();
 		return mapper.mapperFixtur(fixtures);
@@ -62,7 +62,7 @@ public class FixtureService {
 		return api.getLastFixturesByTeamId(teamId, season, leagueId, countLastes); 
 		}
 
-	@Cacheable(value = "fixtureById", key = "#id + '|' + #timezone")
+	@Cacheable(value = "fixtureById", key = "#id + '|' + #timezone", cacheManager = "fixtureCacheManager")
 	public FixtureModel getFixtureById(String id, String timezone) {
 		return api.getFixtureById(id, timezone).block();
 	}
