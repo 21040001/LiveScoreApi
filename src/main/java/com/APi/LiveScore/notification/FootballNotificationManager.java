@@ -135,7 +135,7 @@ public class FootballNotificationManager {
 		case "Card":
 			String detail = (event.getDetail() != null) ? event.getDetail() : "";
 			boolean isYellow = detail.contains("Yellow");
-			title = isYellow ? "Red Card: " + playerName + " " + time : "Yellow Card: " + playerName + " " + time;
+			title = isYellow ? "Yellow Card: " + playerName + " " + time : "Red Card: " + playerName + " " + time;
 			body = String.format("🏁 %s %d - %d %s", homeTeam, homeGoals, awayGoals, awayTeam);
 			break;
 
