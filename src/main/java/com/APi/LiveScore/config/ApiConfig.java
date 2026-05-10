@@ -53,7 +53,7 @@ public class ApiConfig {
     public CacheManager fixtureCacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCacheNames(Arrays.asList("fixtureById","fixturesByDate"));
-        cacheManager.setCaffeine(caffeineCacheBuilder(240));
+        cacheManager.setCaffeine(caffeineCacheBuilder(60));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
     }

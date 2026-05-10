@@ -51,4 +51,37 @@ public class AsyncConfig {
         executor.initialize();
         return executor;
     }
+    
+    @Bean(name = "handleMatchStart")
+    public Executor handleMatchStart() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(5);   // Başlangıçta aktif thread sayısı
+        executor.setMaxPoolSize(10);  // Maksimum çıkabileceği thread sayısı
+        executor.setQueueCapacity(100); // Kuyruk kapasitesi
+        executor.setThreadNamePrefix("AsenkronThread-");
+        executor.initialize();
+        return executor;
+    }
+    
+    @Bean(name = "handleNewEvent")
+    public Executor handleNewEvent() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(5);   // Başlangıçta aktif thread sayısı
+        executor.setMaxPoolSize(10);  // Maksimum çıkabileceği thread sayısı
+        executor.setQueueCapacity(100); // Kuyruk kapasitesi
+        executor.setThreadNamePrefix("AsenkronThread-");
+        executor.initialize();
+        return executor;
+    }
+    
+    @Bean(name = "processEvents")
+    public Executor processEvents() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(5);   // Başlangıçta aktif thread sayısı
+        executor.setMaxPoolSize(10);  // Maksimum çıkabileceği thread sayısı
+        executor.setQueueCapacity(100); // Kuyruk kapasitesi
+        executor.setThreadNamePrefix("AsenkronThread-");
+        executor.initialize();
+        return executor;
+    }
 }

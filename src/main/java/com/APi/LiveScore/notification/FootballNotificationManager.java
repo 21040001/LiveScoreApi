@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.tomcat.util.http.parser.TE;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import com.APi.LiveScore.model.fixturesModel.Events;
@@ -30,44 +31,7 @@ public class FootballNotificationManager {
 	@Autowired
 	private CacheManagerUtils cacheManager;
 
-	/*public void processEvents(List<FixtureModel> currentFixtures) {
-		System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
-
-		for (FixtureModel match : currentFixtures) {
-			String matchId = String.valueOf(match.getFixture().getId());
-			List<Events> events = match.getEvents();
-			int currentEventCount = (events != null) ? events.size() : 0;
-			
-			cacheManager.updateFixtureCache(match);
-
-			// 1. Eğer hiç event yoksa bu maçı atla (Hatanın ana çözümü burası)
-			if (currentEventCount == 0) {
-				lastEventCountMap.put(matchId, 0);
-				continue;
-			}
-
-			// 2. Cache kontrolü: Bu maçı daha önce gördük mü?
-			Integer previousCount = lastEventCountMap.get(matchId);
-
-			// Eğer maç ilk defa listeye girdiyse veya yeni bir event eklendiyse
-			if (previousCount == null || currentEventCount > previousCount) {
-
-				// Son eklenen eventi al (Artık currentEventCount 0 olamaz, güvenli)
-				Events lastEvent = events.get(currentEventCount - 1);
-
-				// 3. Bildirimi tetikle
-				handleNewEvent(match, lastEvent, match.getTeams().getHome().getLogo());
-			}
-
-			// 4. Durumu güncelle
-			lastEventCountMap.put(matchId, currentEventCount);
-		}
-
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		String dateString = sdf.format(new Date());
-		cacheManager.updateFixturesCache(currentFixtures, dateString, "Europe/Istanbul");
-	}*/
-	
+	@Async("processEvents")
 	public void processEvents(List<FixtureModel> currentFixtures) {
 	    System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
 
@@ -110,6 +74,7 @@ public class FootballNotificationManager {
 	    cacheManager.updateFixturesCache(currentFixtures, dateString, "Europe/Istanbul");
 	}
 
+	@Async("handleNewEvent")
 	private void handleNewEvent(FixtureModel match, Events event, String url) {
 		// 1. Temel Değişkenler
 		String eventType = (event.getType() != null) ? event.getType() : "Gelişme";
@@ -187,6 +152,7 @@ public class FootballNotificationManager {
 
 	
 	// Yeni eklenen maçlar için yardımcı fonksiyon
+	@Async("handleMatchStart")
 	private void handleMatchStart(FixtureModel match) {
 	    System.out.println("Yeni maç tespit edildi: " + match.getTeams().getHome().getName() + " vs " + match.getTeams().getAway().getName());
 	    
