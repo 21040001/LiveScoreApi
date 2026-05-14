@@ -81,7 +81,7 @@ public class FootballNotificationManager {
 		String title = "Maç Gelişmesi";
 		String body = "";
 
-		String playerName = (event.getPlayer() != null) ? event.getPlayer().getName() : "Bilinmeyen Oyuncu";
+		String playerName = event.getPlayer().getName();
 		String time = (event.getTime().getElapsed()) + "'";
 
 		String homeTeam = match.getTeams().getHome().getName();
