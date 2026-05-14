@@ -31,10 +31,22 @@ public class FootballNotificationManager {
 	private FavoriteService favService;
 	@Autowired
 	private CacheManagerUtils cacheManager;
+	@Autowired
+	private MatchStateStore matchStateStore;
 
-	@Async("processEvents")
 	public void processEvents(List<FixtureModel> currentFixtures) {
 	    System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
+	    
+	    if (!matchStateStore.hasPreviousSnapshot()) {
+	        matchStateStore.detectFinishedMatches(currentFixtures); // sadece store'u doldurur
+	        return;
+	    }
+	    
+	    List<FixtureModel> finishedMatches = matchStateStore.detectFinishedMatches(currentFixtures);
+
+	    for (FixtureModel match : finishedMatches) {
+	        handleMatchFinished(match);
+	    }
 
 	    for (FixtureModel match : currentFixtures) {
 	        String matchId = String.valueOf(match.getFixture().getId());
@@ -81,6 +93,7 @@ public class FootballNotificationManager {
 		String eventType = (event.getType() != null) ? event.getType() : "Gelişme";
 		String title = "Maç Gelişmesi";
 		String body = "";
+		String id = match.getFixture().getId();
 
 		String playerName = Optional.ofNullable(event.getPlayer().getName()).orElse("");
 		String time = (event.getTime().getElapsed()) + "'";
@@ -146,7 +159,7 @@ public class FootballNotificationManager {
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 		//allTokens.add("fGbgSX2FTFS-4-kH6ZqA8X:APA91bHcz4dM4ABZUz4ScIeG6Uy0hHhLtJGCS41MVkKBuqHKOYeGrTeSREaFC38mqnGTqzgU1dYSFQ4j6BDPyKLTG8wZptHJUjkmqXQP8_EzkgEAqVy5ib4");
 		if (!allTokens.isEmpty()) {
-			fcmService.sendMulticastNotification(allTokens, title, body, url);
+			fcmService.sendMulticastNotification(allTokens, title, body, url,id);
 		}
 	}
 
@@ -155,7 +168,7 @@ public class FootballNotificationManager {
 	@Async("handleMatchStart")
 	private void handleMatchStart(FixtureModel match) {
 	    System.out.println("Yeni maç tespit edildi: " + match.getTeams().getHome().getName() + " vs " + match.getTeams().getAway().getName());
-	    
+	    String id = match.getFixture().getId();
 	    String title = "The match has started";
 	    String body = match.getTeams().getHome().getName() + " - " + match.getTeams().getAway().getName();
 		
@@ -171,8 +184,34 @@ public class FootballNotificationManager {
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 		
 		if (!allTokens.isEmpty()) {
-			fcmService.sendNotificationStartedOfMatches(allTokens, title, body);
+			fcmService.sendNotificationStartedOfMatches(allTokens, title, body, id);
 		}
+	}
+	
+	private void handleMatchFinished(FixtureModel match) {
+	    String homeTeam = match.getTeams().getHome().getName();
+	    String awayTeam = match.getTeams().getAway().getName();
+	    String id = match.getFixture().getId();
+	    int homeScore = match.getGoals().getHome();
+	    int awayScore = match.getGoals().getAway();
+	    Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
+		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
+
+	    String title = "Maç Bitti ⚽";
+	    String body = homeTeam + " " + homeScore + " - " + awayScore + " " + awayTeam;
+
+	    Set<String> uniqueTokens = new HashSet<>();
+		if (homeTeamId != null)
+			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
+		if (awayTeamId != null)
+			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
+
+		List<String> allTokens = new ArrayList<>(uniqueTokens);
+		
+
+	    if (!allTokens.isEmpty()) {
+	    	fcmService.sendNotificationFinishedOfMatches(allTokens, title, body, id);
+	    }
 	}
 	
 

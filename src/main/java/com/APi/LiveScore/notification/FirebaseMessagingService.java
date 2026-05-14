@@ -17,15 +17,15 @@ import com.google.firebase.messaging.Notification;
 public class FirebaseMessagingService {
 
 	@Async("multicastNotification")
-    public void sendMulticastNotification(List<String> tokens, String title, String body, String url) {
+    public void sendMulticastNotification(List<String> tokens, String title, String body, String url , String id) {
         if (tokens.isEmpty()) return;
         
      // Bildirim tıklandığında uygulamanın açılması için gereken data ayarları
         Map<String, String> data = new HashMap<>();
         data.put("click_action", "FLUTTER_NOTIFICATION_CLICK"); // Geriye dönük uyumluluk için
         data.put("status", "done"); 
-        data.put("open_at", "MainActivity"); // Android tarafında hangi activity'nin açılacağı
-        data.put("navigation", "MatchDetail"); // Opsiyonel: Uygulama içinde yönlendirme yapmak istersen
+        data.put("screen", "MatchDetail");                                    // ✅ ekle
+        data.put("fixtureId", id);    // ✅ ekle
 
         // Bildirim içeriğini oluştur
         Notification notification = Notification.builder()
@@ -51,15 +51,47 @@ public class FirebaseMessagingService {
     }
     
     @Async("startedOfMatches")
-    public void sendNotificationStartedOfMatches(List<String> tokens, String title, String body) {
+    public void sendNotificationStartedOfMatches(List<String> tokens, String title, String body,String id) {
         if (tokens.isEmpty()) return;
         
      // Bildirim tıklandığında uygulamanın açılması için gereken data ayarları
         Map<String, String> data = new HashMap<>();
         data.put("click_action", "FLUTTER_NOTIFICATION_CLICK"); // Geriye dönük uyumluluk için
         data.put("status", "done"); 
-        data.put("open_at", "MainActivity"); // Android tarafında hangi activity'nin açılacağı
-        data.put("navigation", "MatchDetail"); // Opsiyonel: Uygulama içinde yönlendirme yapmak istersen
+        data.put("screen", "MatchDetail");                                    // ✅ ekle
+        data.put("fixtureId", id); // Opsiyonel: Uygulama içinde yönlendirme yapmak istersen
+
+        // Bildirim içeriğini oluştur
+        Notification notification = Notification.builder()
+            .setTitle(title)
+            .setBody(body)
+            .build();
+
+        // Çoklu gönderim mesajı (Multicast)
+        MulticastMessage message = MulticastMessage.builder()
+            .addAllTokens(tokens)
+            .setNotification(notification)
+            .putAllData(data)
+            .build();
+
+        try {
+            BatchResponse response = FirebaseMessaging.getInstance().sendEachForMulticast(message);
+            System.out.println(response.getSuccessCount() + " mesaj başarıyla gönderildi.");
+        } catch (FirebaseMessagingException e) {
+            System.err.println("Mesaj gönderilirken hata: " + e.getMessage());
+        }
+    }
+    
+    @Async("finishedOfMatches")
+    public void sendNotificationFinishedOfMatches(List<String> tokens, String title, String body, String id) {
+        if (tokens.isEmpty()) return;
+        
+     // Bildirim tıklandığında uygulamanın açılması için gereken data ayarları
+        Map<String, String> data = new HashMap<>();
+        data.put("click_action", "FLUTTER_NOTIFICATION_CLICK"); // Geriye dönük uyumluluk için
+        data.put("status", "done"); 
+        data.put("screen", "MatchDetail");                                    // ✅ ekle
+        data.put("fixtureId", id);// Opsiyonel: Uygulama içinde yönlendirme yapmak istersen
 
         // Bildirim içeriğini oluştur
         Notification notification = Notification.builder()
