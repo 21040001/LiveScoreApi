@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -81,7 +82,7 @@ public class FootballNotificationManager {
 		String title = "Maç Gelişmesi";
 		String body = "";
 
-		String playerName = event.getPlayer().getName();
+		String playerName = Optional.ofNullable(event.getPlayer().getName()).orElse("");
 		String time = (event.getTime().getElapsed()) + "'";
 
 		String homeTeam = match.getTeams().getHome().getName();
@@ -142,9 +143,8 @@ public class FootballNotificationManager {
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
-		List<String> allTokens = new ArrayList<>(uniqueTokens);
-		//allTokens.add("fNEkCE_CToqdok7WTxE9dQ:APA91bG2-tuGBL2VQJQqs3rqSKOwZ-eiLsxENaraVKngwMWvhoKD9sxtBXyFfdKlwRg2-8b8M4HcbYgQJNd_QuH5YlbKSdJprM7JkWPtqWCA1XTQzyECW5g");
-
+		List<String> allTokens = new ArrayList<>();//(uniqueTokens);
+		allTokens.add("fGbgSX2FTFS-4-kH6ZqA8X:APA91bHcz4dM4ABZUz4ScIeG6Uy0hHhLtJGCS41MVkKBuqHKOYeGrTeSREaFC38mqnGTqzgU1dYSFQ4j6BDPyKLTG8wZptHJUjkmqXQP8_EzkgEAqVy5ib4");
 		if (!allTokens.isEmpty()) {
 			fcmService.sendMulticastNotification(allTokens, title, body, url);
 		}
@@ -168,7 +168,7 @@ public class FootballNotificationManager {
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
-		List<String> allTokens = new ArrayList<>(uniqueTokens);
+		List<String> allTokens = new ArrayList<>();//(uniqueTokens);
 		
 		if (!allTokens.isEmpty()) {
 			fcmService.sendNotificationStartedOfMatches(allTokens, title, body);
