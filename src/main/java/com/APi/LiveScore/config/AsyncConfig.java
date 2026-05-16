@@ -42,6 +42,17 @@ public class AsyncConfig {
     }
     
     @Bean(name = "startedOfMatches")
+    public Executor finishedFixtureCached() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(5);   // Başlangıçta aktif thread sayısı
+        executor.setMaxPoolSize(10);  // Maksimum çıkabileceği thread sayısı
+        executor.setQueueCapacity(100); // Kuyruk kapasitesi
+        executor.setThreadNamePrefix("AsenkronThread-");
+        executor.initialize();
+        return executor;
+    }
+    
+    @Bean(name = "finishedFixtureCached")
     public Executor sendNotificationStartedOfMatches() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(5);   // Başlangıçta aktif thread sayısı

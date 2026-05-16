@@ -35,56 +35,58 @@ public class FootballNotificationManager {
 	private MatchStateStore matchStateStore;
 
 	public void processEvents(List<FixtureModel> currentFixtures) {
-	    System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
-	    
-	    if (!matchStateStore.hasPreviousSnapshot()) {
-	        matchStateStore.detectFinishedMatches(currentFixtures); // sadece store'u doldurur
-	        return;
-	    }
-	    
-	    List<FixtureModel> finishedMatches = matchStateStore.detectFinishedMatches(currentFixtures);
+		System.out.println("Processing " + currentFixtures.size() + " matches for notifications...");
 
-	    for (FixtureModel match : finishedMatches) {
-	        handleMatchFinished(match);
-	    }
+		if (!matchStateStore.hasPreviousSnapshot()) {
+			matchStateStore.detectFinishedMatches(currentFixtures); // sadece store'u doldurur
+			return;
+		}
 
-	    for (FixtureModel match : currentFixtures) {
-	        String matchId = String.valueOf(match.getFixture().getId());
-	        List<Events> events = match.getEvents();
-	        int currentEventCount = (events != null) ? events.size() : 0;
-	        
-	        cacheManager.updateFixtureCache(match);
+		List<FixtureModel> finishedMatches = matchStateStore.detectFinishedMatches(currentFixtures);
 
-	        // Cache kontrolü: Bu maçı daha önce gördük mü?
-	        Integer previousCount = lastEventCountMap.get(matchId);
+		for (FixtureModel match : finishedMatches) {
+			handleMatchFinished(match);
+			// Biten maçı map'ten temizle, bir daha event kontrolüne girmesin
+			lastEventCountMap.remove(String.valueOf(match.getFixture().getId()));
+		}
 
-	        // --- YENİ MAÇ KONTROLÜ (Maç Başladı Bildirimi) ---
-	        if (previousCount == null) {
-	            // Eğer maç sistemde yoksa, "Yeni Maç Başladı" bildirimi tetiklenebilir
-	            handleMatchStart(match); 
-	            
-	            // İlk girişte event varsa onları kaçırmamak için count'u 0 olarak başlatıyoruz 
-	            // Böylece bir sonraki satır (currentEventCount > 0) çalışacak.
-	            previousCount = 0;
-	        }
+		for (FixtureModel match : currentFixtures) {
+			String matchId = String.valueOf(match.getFixture().getId());
+			List<Events> events = match.getEvents();
+			int currentEventCount = (events != null) ? events.size() : 0;
 
-	        // --- EVENT KONTROLÜ ---
-	        if (currentEventCount > previousCount) {
-	            // Yeni eklenen eventleri al (Birden fazla event aynı anda gelmiş olabilir)
-	            for (int i = previousCount; i < currentEventCount; i++) {
-	                Events newEvent = events.get(i);
-	                handleNewEvent(match, newEvent, match.getTeams().getHome().getLogo());
-	            }
-	        }
+			cacheManager.updateFixtureCache(match);
 
-	        // Durumu her zaman güncelle
-	        lastEventCountMap.put(matchId, currentEventCount);
-	    }
+			// Cache kontrolü: Bu maçı daha önce gördük mü?
+			Integer previousCount = lastEventCountMap.get(matchId);
 
-	    // Tarih bazlı cache güncelleme
-	    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-	    String dateString = sdf.format(new Date());
-	    cacheManager.updateFixturesCache(currentFixtures, dateString, "Europe/Istanbul");
+			// --- YENİ MAÇ KONTROLÜ (Maç Başladı Bildirimi) ---
+			if (previousCount == null) {
+				// Eğer maç sistemde yoksa, "Yeni Maç Başladı" bildirimi tetiklenebilir
+				handleMatchStart(match);
+
+				// İlk girişte event varsa onları kaçırmamak için count'u 0 olarak başlatıyoruz
+				// Böylece bir sonraki satır (currentEventCount > 0) çalışacak.
+				previousCount = 0;
+			}
+
+			// --- EVENT KONTROLÜ ---
+			if (currentEventCount > previousCount) {
+				// Yeni eklenen eventleri al (Birden fazla event aynı anda gelmiş olabilir)
+				for (int i = previousCount; i < currentEventCount; i++) {
+					Events newEvent = events.get(i);
+					handleNewEvent(match, newEvent, match.getTeams().getHome().getLogo());
+				}
+			}
+
+			// Durumu her zaman güncelle
+			lastEventCountMap.put(matchId, currentEventCount);
+		}
+
+		// Tarih bazlı cache güncelleme
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		String dateString = sdf.format(new Date());
+		cacheManager.updateFixturesCache(currentFixtures, dateString, "Europe/Istanbul");
 	}
 
 	@Async("handleNewEvent")
@@ -157,24 +159,24 @@ public class FootballNotificationManager {
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
-		//allTokens.add("fGbgSX2FTFS-4-kH6ZqA8X:APA91bHcz4dM4ABZUz4ScIeG6Uy0hHhLtJGCS41MVkKBuqHKOYeGrTeSREaFC38mqnGTqzgU1dYSFQ4j6BDPyKLTG8wZptHJUjkmqXQP8_EzkgEAqVy5ib4");
+		// allTokens.add("fGbgSX2FTFS-4-kH6ZqA8X:APA91bHcz4dM4ABZUz4ScIeG6Uy0hHhLtJGCS41MVkKBuqHKOYeGrTeSREaFC38mqnGTqzgU1dYSFQ4j6BDPyKLTG8wZptHJUjkmqXQP8_EzkgEAqVy5ib4");
 		if (!allTokens.isEmpty()) {
-			fcmService.sendMulticastNotification(allTokens, title, body, url,id);
+			fcmService.sendMulticastNotification(allTokens, title, body, url, id);
 		}
 	}
 
-	
 	// Yeni eklenen maçlar için yardımcı fonksiyon
 	@Async("handleMatchStart")
 	private void handleMatchStart(FixtureModel match) {
-	    System.out.println("Yeni maç tespit edildi: " + match.getTeams().getHome().getName() + " vs " + match.getTeams().getAway().getName());
-	    String id = match.getFixture().getId();
-	    String title = "The match has started";
-	    String body = match.getTeams().getHome().getName() + " - " + match.getTeams().getAway().getName();
-		
+		System.out.println("Yeni maç tespit edildi: " + match.getTeams().getHome().getName() + " vs "
+				+ match.getTeams().getAway().getName());
+		String id = match.getFixture().getId();
+		String title = "The match has started";
+		String body = match.getTeams().getHome().getName() + " - " + match.getTeams().getAway().getName();
+
 		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
 		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
-		
+
 		Set<String> uniqueTokens = new HashSet<>();
 		if (homeTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
@@ -182,37 +184,39 @@ public class FootballNotificationManager {
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
-		
+
 		if (!allTokens.isEmpty()) {
 			fcmService.sendNotificationStartedOfMatches(allTokens, title, body, id);
 		}
 	}
-	
+
 	private void handleMatchFinished(FixtureModel match) {
-	    String homeTeam = match.getTeams().getHome().getName();
-	    String awayTeam = match.getTeams().getAway().getName();
-	    String id = match.getFixture().getId();
-	    int homeScore = match.getGoals().getHome();
-	    int awayScore = match.getGoals().getAway();
-	    Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
+		String homeTeam = match.getTeams().getHome().getName();
+		String awayTeam = match.getTeams().getAway().getName();
+		String id = match.getFixture().getId();
+		int homeScore = match.getGoals().getHome();
+		int awayScore = match.getGoals().getAway();
+		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
 		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
 
-	    String title = "Maç Bitti ⚽";
-	    String body = homeTeam + " " + homeScore + " - " + awayScore + " " + awayTeam;
+		String title = "The match has finished ⚽";
+		String body = homeTeam + " " + homeScore + " - " + awayScore + " " + awayTeam;
 
-	    Set<String> uniqueTokens = new HashSet<>();
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		String dateString = sdf.format(new Date());
+		cacheManager.updateFinishedFixtureCache(match, dateString, "Europe/Istanbul");
+
+		Set<String> uniqueTokens = new HashSet<>();
 		if (homeTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
-		
 
-	    if (!allTokens.isEmpty()) {
-	    	fcmService.sendNotificationFinishedOfMatches(allTokens, title, body, id);
-	    }
+		if (!allTokens.isEmpty()) {
+			fcmService.sendNotificationFinishedOfMatches(allTokens, title, body, id);
+		}
 	}
-	
 
 }

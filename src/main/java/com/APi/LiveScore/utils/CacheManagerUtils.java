@@ -88,4 +88,29 @@ public class CacheManagerUtils {
 
 	}
 	
+	
+	@Async("finishedFixtureCached")
+	public void updateFinishedFixtureCache(FixtureModel finishedFixture, String date, String timezone) {
+	    Cache cache = cacheManager.getCache("fixturesByDate");
+	    if (cache == null)
+	        return;
+
+	    String cacheKey = date + "|" + timezone;
+
+	    Cache.ValueWrapper wrapper = cache.get(cacheKey);
+	    if (wrapper != null) {
+	        List<FixturesListByDate> cachedData = (List<FixturesListByDate>) wrapper.get();
+	        if (cachedData != null) {
+
+	            cachedData.stream()
+	                .filter(f -> f.getId().equals(finishedFixture.getFixture().getId()))
+	                .findFirst()
+	                .ifPresent(fixturesList -> {
+	                    fixturesList.setStatu("FT");
+	                });
+
+	            cache.put(cacheKey, cachedData);
+	        }
+	    }
+	}
 }
