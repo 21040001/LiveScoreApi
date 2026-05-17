@@ -113,4 +113,35 @@ public class FirebaseMessagingService {
             System.err.println("Mesaj gönderilirken hata: " + e.getMessage());
         }
     }
+    
+ // FirebaseMessagingService.java içine ekle
+
+    @Async("upcomingMatchNotification")
+    public void sendUpcomingMatchNotification(List<String> tokens, String title, String body, String id) {
+        if (tokens.isEmpty()) return;
+
+        Map<String, String> data = new HashMap<>();
+        data.put("click_action", "FLUTTER_NOTIFICATION_CLICK");
+        data.put("status", "done");
+        data.put("screen", "MatchDetail");
+        data.put("fixtureId", id);
+
+        Notification notification = Notification.builder()
+                .setTitle(title)
+                .setBody(body)
+                .build();
+
+        MulticastMessage message = MulticastMessage.builder()
+                .addAllTokens(tokens)
+                .setNotification(notification)
+                .putAllData(data)
+                .build();
+
+        try {
+            BatchResponse response = FirebaseMessaging.getInstance().sendEachForMulticast(message);
+            System.out.println("[Upcoming] " + response.getSuccessCount() + " bildirim gönderildi. fixtureId=" + id);
+        } catch (FirebaseMessagingException e) {
+            System.err.println("[Upcoming] Bildirim hatası: " + e.getMessage());
+        }
+    }
 }
