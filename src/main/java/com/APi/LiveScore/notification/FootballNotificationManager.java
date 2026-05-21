@@ -10,7 +10,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.apache.tomcat.util.http.parser.TE;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -114,11 +113,12 @@ public class FootballNotificationManager {
 			break;
 
 		case "Card":
-			String detail = (event.getDetail() != null) ? event.getDetail() : "";
+			/*String detail = (event.getDetail() != null) ? event.getDetail() : "";
 			boolean isYellow = detail.contains("Yellow");
 			title = isYellow ? "Yellow Card: " + playerName + " " + time : "Red Card: " + playerName + " " + time;
 			body = String.format("🏁 %s %d - %d %s", homeTeam, homeGoals, awayGoals, awayTeam);
-			break;
+			break;*/
+			return;
 
 		case "subst":
 
