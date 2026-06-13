@@ -3,6 +3,12 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+!**/src/main/**/mvn/wrapper/maven-wrapper.jar
+!**/src/test/**/mvn/wrapper/maven-wrapper.jar
+
+*.env
+.env
+*/firebase-service-account.json
 
 ### STS ###
 .apt_generated
@@ -12,6 +18,7 @@ target/
 .settings
 .springBeans
 .sts4-cache
+
 
 ### IntelliJ IDEA ###
 .idea
