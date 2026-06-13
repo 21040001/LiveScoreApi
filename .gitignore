@@ -5,9 +5,9 @@ target/
 !**/src/test/**/target/
 !**/src/main/**/mvn/wrapper/maven-wrapper.jar
 !**/src/test/**/mvn/wrapper/maven-wrapper.jar
+
+src/main/resources/.env
 src/main/resources/firebase-service-account.json
-*.env
-.env
 
 
 ### STS ###
