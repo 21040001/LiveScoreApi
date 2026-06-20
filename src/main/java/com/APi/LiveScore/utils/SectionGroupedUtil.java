@@ -24,6 +24,7 @@ public class SectionGroupedUtil {
 
     // Önemli ligleri "Ülke:Lig İsmi" formatında tanımlıyoruz
     private static final List<String> TOP_LEAGUES = List.of(
+    	"World:World Cup",	
         "England:Premier League",
         "Spain:La Liga",
         "Germany:Bundesliga",
