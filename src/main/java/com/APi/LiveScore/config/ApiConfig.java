@@ -58,6 +58,14 @@ public class ApiConfig {
         return cacheManager;
     }
     
+    @Bean(name = "specialCup")
+    public CacheManager specialCupCacheManager() {
+        CaffeineCacheManager cacheManager = new CaffeineCacheManager();
+        cacheManager.setCacheNames(Arrays.asList("standingSpecialCup","finishedFixtures"));
+        cacheManager.setCaffeine(caffeineCacheBuilder(60));
+        cacheManager.setAsyncCacheMode(false);
+        return cacheManager;
+    }
 
     @Bean(name = "repoCacheManager")
     public CacheManager repoCacheManager() {

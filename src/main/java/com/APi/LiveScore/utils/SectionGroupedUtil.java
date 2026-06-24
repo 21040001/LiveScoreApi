@@ -76,6 +76,22 @@ public class SectionGroupedUtil {
         return allSections.subList(start, end);
     }
 
+    public List<FixturesListByDate> getGroupedMatchesByLeague(String date, String timezone, String league) {
+        List<FixturesListByDate> allMatches = service.getFixturesByDate(date, timezone);
+        
+        List<FixturesListByDate> allMatchesByLeague = new ArrayList<FixturesListByDate>();
+        
+        for(FixturesListByDate e : allMatches) {
+        	
+        	if(e.getLeague().equals(league)) {
+        		allMatchesByLeague.add(e);
+        	}
+        	
+        }
+
+        return allMatchesByLeague;
+    }
+    
     private int getPriority(String compositeKey) {
         int index = TOP_LEAGUES.indexOf(compositeKey);
         return (index != -1) ? index : 999;
@@ -155,4 +171,5 @@ public class SectionGroupedUtil {
             .map(Leagues::getLeague) // Leagues objesinden League (id, name, logo) objesine geçiş yap
             .collect(Collectors.toList());
     }
+    
 }

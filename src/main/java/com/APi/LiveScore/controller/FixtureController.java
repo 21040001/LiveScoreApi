@@ -38,12 +38,18 @@ public class FixtureController {
 	public List<FixturesListByDate> getFixtureByDate(@RequestParam String date, @RequestParam String timezone) {
 		return service.getFixturesByDate(date, timezone);
 	}
+	
+	@GetMapping("/byLeagueAndDate")
+	public List<FixturesListByDate> getFixtureByDateAndByLeague(@RequestParam String date, @RequestParam String timezone, @RequestParam String league) {
+		System.out.println("burdasin");
+		return sectionService.getGroupedMatchesByLeague(date, timezone, league);
+	}
 
 	@GetMapping("/full")
 	public List<SectionFixtureListDto> getFixtureSectionListByDate(@RequestParam String date,
 			@RequestParam String timezone, @RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size // Her seferinde 10 lig gönder
-	) {
+	){
 		return sectionService.getGroupedMatches(date, timezone, page, size);
 	}
 
