@@ -72,7 +72,7 @@ public class FavoriteController {
 	@GetMapping("/put/player")
 	public void fillMajorLeagues() {
 	    // 1. Süper Lig (203), Premier Lig (39) gibi ID'leri döngüye al
-	    List<Integer> majorLeagueIds = List.of(/*203, 39, 140, 135, 78,*/ 61, 88, 307, 253); 
+	    List<Integer> majorLeagueIds = List.of(203, 39, 140, 135, 78/*61, 88, 307, 253*/); 
 
 	    for (Integer leagueId : majorLeagueIds) {
 	    	service.seedPlayersByLeague(leagueId);

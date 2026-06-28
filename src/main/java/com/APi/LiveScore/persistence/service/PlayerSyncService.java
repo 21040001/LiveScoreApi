@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service
+@Service // bu sinif veritabaniya oyuncu ekliyor 
 public class PlayerSyncService {
 
     @Autowired

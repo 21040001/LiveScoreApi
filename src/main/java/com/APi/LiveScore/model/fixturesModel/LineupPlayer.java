@@ -18,6 +18,8 @@ public class LineupPlayer {
     
     @JsonProperty("grid")
     private String grid;
+    
+    private String photo;
 
     // Getters and Setters
     public Long getId() {
@@ -59,4 +61,13 @@ public class LineupPlayer {
     public void setGrid(String grid) {
         this.grid = grid;
     }
+
+	public String getPhoto() {
+		return photo;
+	}
+
+	public void setPhoto(String photo) {
+		this.photo = photo;
+	}
+    
 }

@@ -2,6 +2,8 @@ package com.APi.LiveScore.service.controllerService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
@@ -19,7 +21,13 @@ import com.APi.LiveScore.model.fixturesModel.H2H;
 import com.APi.LiveScore.model.fixturesModel.Lineups;
 import com.APi.LiveScore.model.fixturesModel.PlayerSPlayers;
 import com.APi.LiveScore.model.fixturesModel.PlayersStatistics;
+import com.APi.LiveScore.model.fixturesModel.StartXI;
+import com.APi.LiveScore.model.fixturesModel.Substitute;
 import com.APi.LiveScore.model.fixturesModel.TeamStatistics;
+import com.APi.LiveScore.model.playerAndCoach.Player;
+import com.APi.LiveScore.persistence.entity.PlayerList;
+import com.APi.LiveScore.persistence.repository.PlayerRepository;
+import com.APi.LiveScore.persistence.service.PlayerControllerService;
 import com.APi.LiveScore.service.apiService.FixtureDataService;
 
 @Component
@@ -29,6 +37,10 @@ public class FixtureService {
 	private FixtureDataService api;
 	@Autowired 
 	private FixtureMappers mapper;
+	@Autowired
+	private PlayerRepository playerRepository;
+	@Autowired
+	private PlayerService service;
 
 	/* ========================= FIXTURE LIST ========================= */
 
@@ -163,8 +175,64 @@ public class FixtureService {
 
 	@Cacheable(value = "fixtureLineups", key = "#fixtureId")
 	public List<Lineups> getLineupsByFixture(String fixtureId) {
-		List<Lineups> lineup = api.getLineupsByFixtureId(fixtureId);
-		return lineup == null ? new ArrayList<>() : lineup;
+	    List<Lineups> lineup = api.getLineupsByFixtureId(fixtureId);
+	    if (lineup == null) return new ArrayList<>();
+
+	    // 1. Tüm oyuncu id'lerini topla
+	    List<Long> allPlayerIds = lineup.stream()
+	        .flatMap(l -> l.getStartXI().stream())
+	        .map(k -> k.getPlayer().getId())
+	        .collect(Collectors.toList());
+	    
+	    List<Long> allsubstitutesIds = lineup.stream()
+		        .flatMap(l -> l.getSubstitutes().stream())
+		        .map(k -> k.getPlayer().getId())
+		        .collect(Collectors.toList());
+
+	    allPlayerIds.addAll(allsubstitutesIds);
+	    
+	    // 2. TEK sorguda hepsini çek
+	    Map<Long, PlayerList> playerMap = playerRepository
+	        .findAllByIdIn(allPlayerIds)
+	        .stream()
+	        .collect(Collectors.toMap(PlayerList::getId, p -> p));
+
+	    // 3. Eksik oyuncuları bul, toplu kaydet
+	    List<Long> missingIds = allPlayerIds.stream()
+	        .filter(id -> !playerMap.containsKey(id))
+	        .collect(Collectors.toList());
+
+	    if (!missingIds.isEmpty()) {
+	        List<PlayerList> newPlayers = missingIds.stream()
+	            .map(id -> {
+	                Player p = service.getPlayerById(id.toString()); // dış API
+	                PlayerList pl = new PlayerList();
+	                pl.setId(id);
+	                pl.setName(p.getName());
+	                pl.setPhotoUrl(p.getPhoto());
+	                pl.setPosition(p.getPosition());
+	                return pl;
+	            })
+	            .collect(Collectors.toList());
+
+	        // TEK sorguda hepsini kaydet
+	        playerRepository.saveAll(newPlayers);
+	        newPlayers.forEach(p -> playerMap.put(p.getId(), p));
+	    }
+
+	    // 4. Photo'ları set et
+	    for (Lineups l : lineup) {
+	        for (StartXI k : l.getStartXI()) {
+	            PlayerList p = playerMap.get(k.getPlayer().getId());
+	            if (p != null) k.getPlayer().setPhoto(p.getPhotoUrl());
+	        }
+	        for (Substitute k : l.getSubstitutes()) {
+	            PlayerList p = playerMap.get(k.getPlayer().getId());
+	            if (p != null) k.getPlayer().setPhoto(p.getPhotoUrl());
+	        }
+	    }
+
+	    return lineup;
 	}
 
 	/* ========================= STATISTICS ========================= */
