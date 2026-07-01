@@ -35,7 +35,7 @@ public class UpcomingMatchNotificationScheduler {
      * Her 1 dakikada bir çalışır.
      * Bugünün cache'indeki maçları tarayarak 300 dk ve 60 dk bildirimlerini gönderir.
      */
-    @Scheduled(fixedRate = 60_000)
+    @Scheduled(fixedRate = 60000)
     public void checkUpcomingMatches() {
         String dateString = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
         String cacheKey = dateString + "|Europe/Istanbul";

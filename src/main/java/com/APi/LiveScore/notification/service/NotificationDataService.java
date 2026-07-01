@@ -22,7 +22,7 @@ public class NotificationDataService {
     
     // 1. Metodu public yaptık.
     // 2. fixedRate yerine fixedDelay tercih edilebilir (İşlem bitmeden yenisi başlamasın diye).
-   // @Scheduled(fixedDelay = 20000) 
+   @Scheduled(fixedDelay = 20000) 
     public void getAllLiveFixtures() {
         try {
             // .block(Duration.ofSeconds(10)) ekleyerek sonsuza kadar kilitlenmeyi önleyebilirsin.

@@ -25,7 +25,6 @@ public class FixtureDataService {
 	@Autowired
 	private BaseApiService api;
 
-	
 
 	public Mono<List<FixtureModel>> getFixtureByDate(String date, String timezone) {
 
