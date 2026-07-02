@@ -22,6 +22,10 @@ public class FixturesListByDate {
 	private String date;
 	private Integer homeTeamId;
 	private Integer awayTeamId;
+	private Integer extraTimeHomeScore;
+	private Integer extraTimeAwayScore;
+	private Integer penaltyHomeScore;
+	private Integer penaltyAwayScore;
 
 	public String getId() {
 		return id;
@@ -76,6 +80,38 @@ public class FixturesListByDate {
 
 	public String getAwayClub() {
 		return awayClub;
+	}
+
+	public Integer getExtraTimeHomeScore() {
+		return extraTimeHomeScore;
+	}
+
+	public void setExtraTimeHomeScore(Integer extraTimeHomeScore) {
+		this.extraTimeHomeScore = extraTimeHomeScore;
+	}
+
+	public Integer getExtraTimeAwayScore() {
+		return extraTimeAwayScore;
+	}
+
+	public void setExtraTimeAwayScore(Integer extraTimeAwayScore) {
+		this.extraTimeAwayScore = extraTimeAwayScore;
+	}
+
+	public Integer getPenaltyHomeScore() {
+		return penaltyHomeScore;
+	}
+
+	public void setPenaltyHomeScore(Integer penaltyHomeScore) {
+		this.penaltyHomeScore = penaltyHomeScore;
+	}
+
+	public Integer getPenaltyAwayScore() {
+		return penaltyAwayScore;
+	}
+
+	public void setPenaltyAwayScore(Integer penaltyAwayScore) {
+		this.penaltyAwayScore = penaltyAwayScore;
 	}
 
 	public void setAwayClub(String awayClub) {

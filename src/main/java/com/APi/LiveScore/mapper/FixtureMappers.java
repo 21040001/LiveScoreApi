@@ -177,10 +177,6 @@ public class FixtureMappers {
 		for (FixtureModel fixture : fixtures) {
 			FixturesListByDate e = new FixturesListByDate();
 			
-			//arama cubuk veri besleme
-			//service.syncTeam(Long.valueOf(fixture.getTeams().getHome().getId()), fixture.getTeams().getHome().getName(), fixture.getTeams().getHome().getLogo());
-			//service.syncTeam(Long.valueOf(fixture.getTeams().getAway().getId()), fixture.getTeams().getAway().getName(), fixture.getTeams().getAway().getLogo());
-			
 			e.setId(fixture.getFixture().getId());
 			e.setLeague(fixture.getLeague().getName());
 			e.setAwayClub(fixture.getTeams().getAway().getName());
@@ -198,6 +194,10 @@ public class FixtureMappers {
 			e.setRound(fixture.getLeague().getRound());
 			e.setLeagueId(fixture.getLeague().getId());
 			e.setDate(fixture.getFixture().getDate());
+			e.setExtraTimeHomeScore(fixture.getScore().getExtratime().getHome());
+			e.setExtraTimeAwayScore(fixture.getScore().getExtratime().getAway());
+			e.setPenaltyAwayScore(fixture.getScore().getPenalty().getAway());
+			e.setPenaltyHomeScore(fixture.getScore().getPenalty().getHome());
 			listFixture.add(e);
 		}
 		return listFixture;

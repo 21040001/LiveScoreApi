@@ -43,6 +43,10 @@ public class CacheManagerUtils {
 								// Sadece değişen alanları güncelle (Skor, Dakika vb.)
 								fixturesList.setAwayScore(liveMatch.getGoals().getAway());
 								fixturesList.setHomeScore(liveMatch.getGoals().getHome());
+								fixturesList.setExtraTimeAwayScore(liveMatch.getScore().getExtratime().getAway());
+								fixturesList.setExtraTimeHomeScore(liveMatch.getScore().getExtratime().getHome());
+								fixturesList.setPenaltyAwayScore(liveMatch.getScore().getExtratime().getAway());
+								fixturesList.setPenaltyHomeScore(liveMatch.getScore().getExtratime().getHome());
 								fixturesList.setElapsed(liveMatch.getFixture().getStatus().getElapsed());
 								fixturesList.setStatu(liveMatch.getFixture().getStatus().getShortStatus());
 							});
