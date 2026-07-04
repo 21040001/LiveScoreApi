@@ -44,7 +44,7 @@ public class ApiConfig {
     public CacheManager cacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCacheNames(Arrays.asList("teamActiveLeague","teamLeague","nextFiveFixturesByLeagueRange","leagueById","playerSeasons","coach","taransfers","playerStatistic","player","leagueStandings","leagueTopScorer","nextThreeFixturesByDate","lastFiveFixturesById","teamInfoCacheById","teamSattisticsCacheById","teamDtoInfoCacheById","teamSquadCacheById","fixtureH2H","lastFixtureResults","fixturePlayerStatistics","fixtureStatistics","fixtureLineups","fixtureEvents","fixturesByPlayerSeason","fixturesByLeagueAndTeam","fixturesByLeagueSeason","fixturesByLeagueRange","fixturesByTeamSeason"));
-        cacheManager.setCaffeine(caffeineCacheBuilder(30));
+        cacheManager.setCaffeine(caffeineCacheBuilder(30,200));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
     }
@@ -53,7 +53,7 @@ public class ApiConfig {
     public CacheManager fixtureCacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCacheNames(Arrays.asList("fixtureById","fixturesByDate"));
-        cacheManager.setCaffeine(caffeineCacheBuilder(60));
+        cacheManager.setCaffeine(caffeineCacheBuilder(60,300));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
     }
@@ -62,7 +62,7 @@ public class ApiConfig {
     public CacheManager playerRepoService() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCacheNames(Arrays.asList("findAllByIdIn","findByPosition","findByTeam_TeamId"));
-        cacheManager.setCaffeine(caffeineCacheBuilder(60));
+        cacheManager.setCaffeine(caffeineCacheBuilder(60,200));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
     }
@@ -71,7 +71,7 @@ public class ApiConfig {
     public CacheManager specialCupCacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCacheNames(Arrays.asList("standingSpecialCup","finishedFixtures"));
-        cacheManager.setCaffeine(caffeineCacheBuilder(60));
+        cacheManager.setCaffeine(caffeineCacheBuilder(60,200));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
     }
@@ -80,16 +80,16 @@ public class ApiConfig {
     public CacheManager repoCacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCacheNames(Arrays.asList("tokensByFavoritePlayer","tokensByFavoriteTeam"));
-        cacheManager.setCaffeine(caffeineCacheBuilder(60));
+        cacheManager.setCaffeine(caffeineCacheBuilder(60, 1000));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
     }
     
-    Caffeine<Object, Object> caffeineCacheBuilder(int time ) {
+    Caffeine<Object, Object> caffeineCacheBuilder(int time, int maxsize ) {
         return Caffeine.newBuilder()
                 .initialCapacity(100)
-                .maximumSize(1000)
-                .expireAfterWrite(time, TimeUnit.MINUTES)
+                .maximumSize(maxsize)
+                .expireAfterAccess(time, TimeUnit.MINUTES)
                 .recordStats();
     }
     
