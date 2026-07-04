@@ -2,7 +2,6 @@ package com.APi.LiveScore.notification;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -82,8 +81,8 @@ public class FootballNotificationManager {
 			lastEventCountMap.put(matchId, currentEventCount);
 		}
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		String dateString = sdf.format(new Date());
+		String dateString = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Istanbul"))
+		        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 		log.info("[PROCESS] fixturesByDate cache güncelleniyor, tarih={}", dateString);
 		cacheManager.updateFixturesCache(currentFixtures, dateString, "Europe/Istanbul");
 	}
@@ -210,8 +209,8 @@ public class FootballNotificationManager {
 		String title = "The match has finished ⚽";
 		String body = homeTeam + " " + homeScore + " - " + awayScore + " " + awayTeam;
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		String dateString = sdf.format(new Date());
+		String dateString = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Istanbul"))
+		        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 		cacheManager.updateFinishedFixtureCache(match, dateString, "Europe/Istanbul");
 
 		Set<String> uniqueTokens = new HashSet<>();

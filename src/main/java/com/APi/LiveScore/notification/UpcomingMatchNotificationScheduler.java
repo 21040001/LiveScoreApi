@@ -37,7 +37,8 @@ public class UpcomingMatchNotificationScheduler {
      */
     @Scheduled(fixedRate = 60000)
     public void checkUpcomingMatches() {
-        String dateString = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+    	String dateString = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Istanbul"))
+    	        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         String cacheKey = dateString + "|Europe/Istanbul";
 
         Cache cache = cacheManager.getCache("fixturesByDate");
