@@ -158,8 +158,8 @@ public class FootballNotificationManager {
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
-		List<String> allTokens = new ArrayList<>();//(uniqueTokens);
-		allTokens.add("fThT1RbJQ5qap7jLY0qkOP:APA91bEEBgHzuDRBkZEizn4Jjeo-g1PvPflgwd7h4BrQdUhL8RbJJ8iAmLmfj590qprbywt5DL5eU7UTgI8jZP3uo6jzJMI0oB_EfjL4RQaJ1V9AZoXAx1A");
+		List<String> allTokens = new ArrayList<>(uniqueTokens);
+		//allTokens.add("fThT1RbJQ5qap7jLY0qkOP:APA91bEEBgHzuDRBkZEizn4Jjeo-g1PvPflgwd7h4BrQdUhL8RbJJ8iAmLmfj590qprbywt5DL5eU7UTgI8jZP3uo6jzJMI0oB_EfjL4RQaJ1V9AZoXAx1A");
 		if (!allTokens.isEmpty()) {
 			fcmService.sendMulticastNotification(allTokens, title, body, url, id);
 		}

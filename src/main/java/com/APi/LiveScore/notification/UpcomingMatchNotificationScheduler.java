@@ -120,9 +120,8 @@ public class UpcomingMatchNotificationScheduler {
         if (homeTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
         if (awayTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
-        List<String> allTokens = new ArrayList<>();//(uniqueTokens);
-        allTokens.add("fGbgSX2FTFS-4-kH6ZqA8X:APA91bHcz4dM4ABZUz4ScIeG6Uy0hHhLtJGCS41MVkKBuqHKOYeGrTeSREaFC38mqnGTqzgU1dYSFQ4j6BDPyKLTG8wZptHJUjkmqXQP8_EzkgEAqVy5ib4");
-
+        List<String> allTokens = new ArrayList<>(uniqueTokens);
+        
         if (!allTokens.isEmpty()) {
             fcmService.sendUpcomingMatchNotification(allTokens, title, body, fixtureId);
         }
