@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -14,7 +16,9 @@ import com.APi.LiveScore.service.apiService.FixtureDataService;
 
 @Service
 public class NotificationDataService {
-    
+
+    private static final Logger log = LoggerFactory.getLogger(NotificationDataService.class);
+
     @Autowired
     private FixtureDataService api;
     @Autowired
@@ -22,19 +26,24 @@ public class NotificationDataService {
     
     // 1. Metodu public yaptık.
     // 2. fixedRate yerine fixedDelay tercih edilebilir (İşlem bitmeden yenisi başlamasın diye).
-   @Scheduled(fixedDelay = 20000) 
+    @Scheduled(fixedDelay = 20000)
     public void getAllLiveFixtures() {
+        log.info("[SCHEDULER] Live fixtures fetch başladı");
         try {
-            // .block(Duration.ofSeconds(10)) ekleyerek sonsuza kadar kilitlenmeyi önleyebilirsin.
-            List<FixtureModel> fixtures = api.getAllLiveFixtures().block(); 
-            
-            if (fixtures != null && !fixtures.isEmpty()) {
-                processor.processEvents(fixtures);
+            List<FixtureModel> fixtures = api.getAllLiveFixtures().block();
+
+            if (fixtures == null) {
+                log.warn("[SCHEDULER] API'den null döndü");
+                return;
             }
+            if (fixtures.isEmpty()) {
+                log.info("[SCHEDULER] Şu an canlı maç yok");
+                return;
+            }
+            log.info("[SCHEDULER] {} canlı maç bulundu, işleniyor...", fixtures.size());
+            processor.processEvents(fixtures);
         } catch (Exception e) {
-            // Hatayı burada yakalayıp logla ki TaskUtils genel hata vermesin.
-            System.err.println("Notification hatası: " + e.getMessage());
-            e.printStackTrace();
+            log.error("[SCHEDULER] Live fixtures fetch hatası: {}", e.getMessage(), e);
         }
     }
 }

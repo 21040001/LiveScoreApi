@@ -1,5 +1,7 @@
 package com.APi.LiveScore.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import io.netty.channel.ChannelOption;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
@@ -26,6 +28,8 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 @EnableCaching
 public class ApiConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(ApiConfig.class);
 
     @Value("${rapidapi.base-url}")
     private String baseUrl;
@@ -119,19 +123,16 @@ public class ApiConfig {
     }
 
 
-    // Optional: Request logging
     private static ExchangeFilterFunction logRequest() {
         return ExchangeFilterFunction.ofRequestProcessor(clientRequest -> {
-            System.out.println("🚀 Request: " + clientRequest.method() + " " + clientRequest.url());
-            
+            log.debug("[HTTP] --> {} {}", clientRequest.method(), clientRequest.url());
             return Mono.just(clientRequest);
         });
     }
 
-    // Optional: Response logging
     private static ExchangeFilterFunction logResponse() {
         return ExchangeFilterFunction.ofResponseProcessor(clientResponse -> {
-            System.out.println("📥 Response: " + clientResponse.statusCode());
+            log.debug("[HTTP] <-- {}", clientResponse.statusCode());
             return Mono.just(clientResponse);
         });
     }
