@@ -88,7 +88,7 @@ public class FootballNotificationManager {
 	}
 
 	@Async("handleNewEvent")
-	private void handleNewEvent(FixtureModel match, Events event, String url) {
+	public void handleNewEvent(FixtureModel match, Events event, String url) {
 		log.info("[EVENT] Maç={} tip={} oyuncu={} dakika={}",
 				match.getFixture().getId(), event.getType(),
 				event.getPlayer() != null ? event.getPlayer().getName() : "?",
@@ -98,8 +98,10 @@ public class FootballNotificationManager {
 		String body = "";
 		String id = match.getFixture().getId();
 
-		String playerName = Optional.ofNullable(event.getPlayer().getName()).orElse("");
-		String time = (event.getTime().getElapsed()) + "'";
+		String playerName = (event.getPlayer() != null) ? Optional.ofNullable(event.getPlayer().getName()).orElse("") : "";
+		String time = (event.getTime() != null && event.getTime().getElapsed() != 0) ? event.getTime().getElapsed() + "'" : "";
+
+
 
 		String homeTeam = match.getTeams().getHome().getName();
 		String awayTeam = match.getTeams().getAway().getName();
@@ -171,7 +173,7 @@ public class FootballNotificationManager {
 
 	// Yeni eklenen maçlar için yardımcı fonksiyon
 	@Async("handleMatchStart")
-	private void handleMatchStart(FixtureModel match) {
+	public void handleMatchStart(FixtureModel match) {
 		log.info("[MATCH_START] {} vs {}", match.getTeams().getHome().getName(), match.getTeams().getAway().getName());
 		String id = match.getFixture().getId();
 		String title = "The match has started";
@@ -194,7 +196,7 @@ public class FootballNotificationManager {
 		}
 	}
 
-	private void handleMatchFinished(FixtureModel match) {
+	public void handleMatchFinished(FixtureModel match) {
 		log.info("[MATCH_FINISH] {} vs {} | Skor: {}-{}",
 				match.getTeams().getHome().getName(), match.getTeams().getAway().getName(),
 				match.getGoals().getHome(), match.getGoals().getAway());
