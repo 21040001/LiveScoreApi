@@ -93,7 +93,7 @@ public class ApiConfig {
         return Caffeine.newBuilder()
                 .initialCapacity(100)
                 .maximumSize(maxsize)
-                .expireAfterAccess(time, TimeUnit.MINUTES)
+                .expireAfterWrite(time, TimeUnit.MINUTES)
                 .recordStats();
     }
     

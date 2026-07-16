@@ -163,6 +163,7 @@ public class FootballNotificationManager {
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
+		//allTokens.add("cXYeIFoWTniu97c5_kCk7W:APA91bHKGJF1s43RnAPbpKC6VzZVpAsVXlZ2pqYWIDHWxU0AG21hYBUzEcwW0M7F2aicNkYZeiUuPxsJnTQ7SMVN085fqVNX1xuF3zULLhFA3COtkalB6bI");
 		if (!allTokens.isEmpty()) {
 			log.info("[EVENT] {} token'a bildirim gönderiliyor", allTokens.size());
 			fcmService.sendMulticastNotification(allTokens, title, body, url, id);
