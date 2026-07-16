@@ -9,6 +9,7 @@ import com.APi.LiveScore.persistence.entity.TeamJson;
 import com.APi.LiveScore.persistence.entity.UserConfig;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +52,7 @@ public class UserStorageService {
 	}
 
 	@Transactional
+	@CacheEvict(value = "tokensByFavoriteTeam", key = "#newTeam.id", cacheManager = "repoCacheManager")
 	public void addTeamToFavorites(String deviceId, TeamJson newTeam) {
 	    userRepository.findById(deviceId).ifPresent(user -> {
 	        // 1. Favori objesi ve listesi yoksa oluştur (Önceki adımlarda yapmıştık)
@@ -81,6 +83,7 @@ public class UserStorageService {
 	}
 
 	@Transactional
+	@CacheEvict(value = "tokensByFavoritePlayer", key = "#newPlayer.id", cacheManager = "repoCacheManager")
 	public void addPlayerToFavorites(String deviceId, PlayerJson newPlayer) {
 	    userRepository.findById(deviceId).ifPresent(user -> {
 	        if (user.getFavorites() == null) {

@@ -158,9 +158,10 @@ public class FootballNotificationManager {
 		if (playerId != null)
 			uniqueTokens.addAll(favService.getTokensByPlayerId(playerId));
 		if (homeTeamId != null)
-			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
+		    uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
+		
 
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 		//allTokens.add("cXYeIFoWTniu97c5_kCk7W:APA91bHKGJF1s43RnAPbpKC6VzZVpAsVXlZ2pqYWIDHWxU0AG21hYBUzEcwW0M7F2aicNkYZeiUuPxsJnTQ7SMVN085fqVNX1xuF3zULLhFA3COtkalB6bI");
