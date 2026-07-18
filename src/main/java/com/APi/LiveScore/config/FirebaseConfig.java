@@ -19,7 +19,7 @@ public class FirebaseConfig {
     @PostConstruct
     public void initialize() {
         try {
-        	InputStream serviceAccount = new ClassPathResource("/etc/secrets/firebase-service-account.json").getInputStream();
+        	InputStream serviceAccount = new ClassPathResource("firebase-service-account.json").getInputStream();
 
             FirebaseOptions options = FirebaseOptions.builder()
                 .setCredentials(GoogleCredentials.fromStream(serviceAccount))
