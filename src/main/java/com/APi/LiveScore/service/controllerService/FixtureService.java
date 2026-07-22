@@ -173,7 +173,7 @@ public class FixtureService {
 
 	/* ========================= LINEUPS ========================= */
 
-	@Cacheable(value = "fixtureLineups", key = "#fixtureId")
+	@Cacheable(value = "fixtureLineups", key = "#fixtureId", unless = "#result == null || #result.isEmpty()")
 	public List<Lineups> getLineupsByFixture(String fixtureId) {
 	    List<Lineups> lineup = api.getLineupsByFixtureId(fixtureId);
 	    if (lineup == null) return new ArrayList<>();
