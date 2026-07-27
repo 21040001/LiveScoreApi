@@ -174,8 +174,7 @@ public class FootballNotificationManager {
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
-		List<String> allTokens = new ArrayList<>();//(uniqueTokens);
-		allTokens.add("fXGtKFzNQcu9d8-OAA7FMV:APA91bG5D79xNUqfciYIm-C2iUI7aoK8Fn3yfAKBd2LoJlW86AYzSc2vx8ZQS8sNx-ARx8IHI6f7XUnwR-BPBv1orgVANuJ6rgxHeSAKrRP9gR-Nz7KVi_U");
+		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		// 4. Güncellenmiş Servise Data Map'ini Gönder
 		if (!allTokens.isEmpty()) {
@@ -203,8 +202,7 @@ public class FootballNotificationManager {
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
-		List<String> allTokens = new ArrayList<>();//(uniqueTokens);
-		allTokens.add("fXGtKFzNQcu9d8-OAA7FMV:APA91bG5D79xNUqfciYIm-C2iUI7aoK8Fn3yfAKBd2LoJlW86AYzSc2vx8ZQS8sNx-ARx8IHI6f7XUnwR-BPBv1orgVANuJ6rgxHeSAKrRP9gR-Nz7KVi_U");
+		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
 			log.info("[MATCH_START] {} token'a başlangıç bildirimi gönderiliyor", allTokens.size());
