@@ -7,6 +7,7 @@ public class TeamJson {
     @Id
     private Integer id; // API-Sports'tan gelen ID'yi kullanacağımız için Identity eklemiyoruz
     private String name;
+    
 	public Integer getId() {
 		return id;
 	}

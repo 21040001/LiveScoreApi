@@ -2,82 +2,96 @@ package com.APi.LiveScore.persistence.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.APi.LiveScore.persistence.entity.PlayerJson;
+import com.APi.LiveScore.persistence.entity.PlayerList;
 import com.APi.LiveScore.persistence.entity.TeamJson;
+import com.APi.LiveScore.persistence.entity.TeamList;
 import com.APi.LiveScore.persistence.entity.UserConfig;
 import com.APi.LiveScore.persistence.service.FavoriteService;
 import com.APi.LiveScore.persistence.service.PlayerSeedService;
 
 @RestController
 @RequestMapping("/favorites")
+@CrossOrigin(origins = "*")
 public class FavoriteController {
-	
-	@Autowired
-	private final FavoriteService favoriteService;
-	
-	@Autowired
-	private PlayerSeedService service;
-	
-	public FavoriteController(FavoriteService favoriteService) {
+
+    private final FavoriteService favoriteService;
+    private final PlayerSeedService playerSeedService;
+
+    public FavoriteController(FavoriteService favoriteService, PlayerSeedService playerSeedService) {
         this.favoriteService = favoriteService;
-    }
-	
-	@GetMapping("/all")
-    public List<UserConfig> addFavorite() {
-        // İş mantığını servise paslıyoruz
-        return favoriteService.getAllFavorites();
-    }
-	
-	@PostMapping("/add")
-    public ResponseEntity<String> addUser(@RequestBody UserConfig request) {
-        // İş mantığını servise paslıyoruz
-        favoriteService.addUserFavorite(request);
-        return ResponseEntity.ok("Favori başarıyla eklendi ve bildirimler aktif edildi.");
+        this.playerSeedService = playerSeedService;
     }
 
-	@PostMapping("/add/team")
-    public ResponseEntity<String> addTeam(@RequestParam String userId, @RequestBody TeamJson request) {
-        // İş mantığını servise paslıyoruz
-        favoriteService.addTeamToUserTeamList(userId, request);
-        return ResponseEntity.ok("Favori Team başarıyla eklendi ve bildirimler aktif edildi.");
-    }
-	
-	@PostMapping("/add/player")
-    public ResponseEntity<String> addPlayer(@RequestParam String userId, @RequestBody PlayerJson request) {
-		// İş mantığını servise paslıyoruz
-        favoriteService.addPlayerToUserPlayerList(userId, request);
-        return ResponseEntity.ok("Favori Player başarıyla eklendi ve bildirimler aktif edildi.");
+    @GetMapping("/all")
+    public ResponseEntity<List<UserConfig>> getAllFavorites() {
+        return ResponseEntity.ok(favoriteService.getAllFavorites());
     }
 
-	@GetMapping("/tokens/player")
-    public List<String> getTokensByPlayerId(@RequestParam int playerId) {
-        // İş mantığını servise paslıyoruz
-        return favoriteService.getTokensByPlayerId(playerId);
+    @GetMapping("/user")
+    public ResponseEntity<List<TeamList>> getUserFavorites(@RequestParam String deviceId) {
+    	List<TeamList> userConfig = favoriteService.getAllFavoriTeamById(deviceId);
+        return ResponseEntity.ok(userConfig);
     }
-	
-	@GetMapping("/tokens/team")
-    public List<String> getTokensByTeamId(@RequestParam int teamId) {
-        return favoriteService.getTokensByTeamId(teamId);
+    
+    @GetMapping("/user/players")
+    public ResponseEntity<List<PlayerList>> getUserFavoritesPlayers(@RequestParam String deviceId) {
+    	List<PlayerList> userConfig = favoriteService.getAllFavoriPlayerById(deviceId);
+        return ResponseEntity.ok(userConfig);
     }
-	
-	@GetMapping("/put/player")
-	public void fillMajorLeagues() {
-	    // 1. Süper Lig (203), Premier Lig (39) gibi ID'leri döngüye al
-	    List<Integer> majorLeagueIds = List.of(203, 39, 140/* 135, 78,61, 88, 307, 253,1*/); 
 
-	    for (Integer leagueId : majorLeagueIds) {
-	    	service.seedPlayersByLeague(leagueId);
-	    }
-	 
-	
-	    }
+    @PostMapping("/teams")
+    public ResponseEntity<String> addTeamToFavorites(
+            @RequestParam String deviceId,
+            @RequestBody TeamJson team) {
+        favoriteService.addTeamToUserTeamList(deviceId, team);
+        return ResponseEntity.ok("Takım favorilere eklendi.");
+    }
+
+    // DÜZELTİLDİ: removeTeamFromUserTeamList çağrılıyor
+    @DeleteMapping("/teams")
+    public ResponseEntity<String> removeTeamFromFavorites(
+            @RequestParam String deviceId,
+            @RequestParam Integer teamId) {
+        favoriteService.removeTeamFromUserTeamList(deviceId, teamId);
+        return ResponseEntity.ok("Takım favorilerden çıkarıldı.");
+    }
+
+    @PostMapping("/players")
+    public ResponseEntity<String> addPlayerToFavorites(
+            @RequestParam String deviceId,
+            @RequestBody PlayerJson player) {
+        favoriteService.addPlayerToUserPlayerList(deviceId, player);
+        return ResponseEntity.ok("Oyuncu favorilere eklendi.");
+    }
+
+    @DeleteMapping("/players")
+    public ResponseEntity<String> removePlayerFromFavorites(
+            @RequestParam String deviceId,
+            @RequestParam Integer playerId) {
+        favoriteService.removePlayerFromUserPlayerList(deviceId, playerId);
+        return ResponseEntity.ok("Oyuncu favorilerden çıkarıldı.");
+    }
+
+    @GetMapping("/tokens/player")
+    public ResponseEntity<List<String>> getTokensByPlayerId(@RequestParam int playerId) {
+        return ResponseEntity.ok(favoriteService.getTokensByPlayerId(playerId));
+    }
+
+    @GetMapping("/tokens/team")
+    public ResponseEntity<List<String>> getTokensByTeamId(@RequestParam int teamId) {
+        return ResponseEntity.ok(favoriteService.getTokensByTeamId(teamId));
+    }
+
+    @PostMapping("/seed/players")
+    public ResponseEntity<String> fillMajorLeagues() {
+        List<Integer> majorLeagueIds = List.of(203, 39, 140);
+        for (Integer leagueId : majorLeagueIds) {
+            playerSeedService.seedPlayersByLeague(leagueId);
+        }
+        return ResponseEntity.ok("Player seed işlemi tamamlandı.");
+    }
 }
