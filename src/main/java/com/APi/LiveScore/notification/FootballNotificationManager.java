@@ -175,6 +175,7 @@ public class FootballNotificationManager {
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
+		//allTokens.add("dliskIDiQjSGQ3IqhpFBx3:APA91bEDaPttknTutBox6XuSb9cldOfNl2opbcS38VVQdjVLkis9orRzTw5yKWL2Jcbj_CrNLfB-Q-xwamU5LsZIyFJqfO_oE7coeY9tWZbiLs8TWWseDQ0");
 
 		// 4. Güncellenmiş Servise Data Map'ini Gönder
 		if (!allTokens.isEmpty()) {

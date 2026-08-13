@@ -30,6 +30,13 @@ public class FavoriteController {
     public ResponseEntity<List<UserConfig>> getAllFavorites() {
         return ResponseEntity.ok(favoriteService.getAllFavorites());
     }
+    
+    @PostMapping("/add")
+    public ResponseEntity<String> addUser(@RequestBody UserConfig request) {
+        // İş mantığını servise paslıyoruz
+        favoriteService.addUserFavorite(request);
+        return ResponseEntity.ok("Favori başarıyla eklendi ve bildirimler aktif edildi.");
+    }
 
     @GetMapping("/user")
     public ResponseEntity<List<TeamList>> getUserFavorites(@RequestParam String deviceId) {
