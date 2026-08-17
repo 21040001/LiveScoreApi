@@ -1,7 +1,9 @@
 package com.APi.LiveScore.persistence.service; // Paket adını projenize göre kontrol edin
 
+import com.APi.LiveScore.persistence.entity.LeagueList;
 import com.APi.LiveScore.persistence.entity.PlayerList;
 import com.APi.LiveScore.persistence.entity.TeamList;
+import com.APi.LiveScore.persistence.repository.LeagueRepository;
 import com.APi.LiveScore.persistence.repository.PlayerRepository;
 import com.APi.LiveScore.persistence.repository.TeamRepository;
 
@@ -23,6 +25,9 @@ public class SearchService {
     @Autowired
     private PlayerRepository playerRepository;
 
+    @Autowired
+    private LeagueRepository leagueRepository;
+    
     /**
      * Takımları isme göre sayfalı olarak arar.
      */
@@ -55,6 +60,25 @@ public class SearchService {
         // 3. Repository'den oyuncuları çek
         // Not: PlayerRepository'de 'findByNameContainingIgnoreCase' metodunun olduğundan emin olun
         Page<PlayerList> resultPage = playerRepository.findByNameContainingIgnoreCase(cleanQuery, pageable);
+
+        // 4. Listeyi dön
+        return resultPage.getContent();
+    }
+    
+    public List<LeagueList> searchLeagues(String query, int page, int size) {
+        if (query == null || query.trim().isEmpty()) {
+            return List.of();
+        }
+
+        // 1. Sorguyu temizle
+        String cleanQuery = query.trim();
+
+        // 2. Sayfalama: Oyuncuları isme göre sırala
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+
+        // 3. Repository'den oyuncuları çek
+        // Not: PlayerRepository'de 'findByNameContainingIgnoreCase' metodunun olduğundan emin olun
+        Page<LeagueList> resultPage = leagueRepository.findByNameContainingIgnoreCase(cleanQuery, pageable);
 
         // 4. Listeyi dön
         return resultPage.getContent();

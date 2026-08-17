@@ -1,6 +1,5 @@
 package com.APi.LiveScore.notification;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import com.APi.LiveScore.model.fixturesModel.Events;
@@ -27,6 +25,7 @@ public class FootballNotificationManager {
 	private static final Logger log = LoggerFactory.getLogger(FootballNotificationManager.class);
 
 	private final Map<String, Integer> lastEventCountMap = new ConcurrentHashMap<>();
+
 	@Autowired
 	private FirebaseMessagingService fcmService;
 	@Autowired
@@ -42,14 +41,16 @@ public class FootballNotificationManager {
 		if (!matchStateStore.hasPreviousSnapshot()) {
 			log.info("[PROCESS] İlk snapshot alınıyor, bildirim gönderilmeyecek");
 			matchStateStore.detectFinishedMatches(currentFixtures);
+			// İlk çalışmada mevcut event sayılarını hafızaya alalım ki ilk dakikada gol
+			// varsa kaçmasın
+			for (FixtureModel match : currentFixtures) {
+				int count = (match.getEvents() != null) ? match.getEvents().size() : 0;
+				lastEventCountMap.put(String.valueOf(match.getFixture().getId()), count);
+			}
 			return;
 		}
 
 		List<FixtureModel> finishedMatches = matchStateStore.detectFinishedMatches(currentFixtures);
-		if (!finishedMatches.isEmpty()) {
-			log.info("[PROCESS] {} maç bitti", finishedMatches.size());
-		}
-
 		for (FixtureModel match : finishedMatches) {
 			handleMatchFinished(match);
 			lastEventCountMap.remove(String.valueOf(match.getFixture().getId()));
@@ -65,14 +66,13 @@ public class FootballNotificationManager {
 			Integer previousCount = lastEventCountMap.get(matchId);
 
 			if (previousCount == null) {
-				log.info("[PROCESS] Yeni maç başladı: id={} elapsed={}", matchId,
-						match.getFixture().getStatus().getElapsed());
+				log.info("[PROCESS] Yeni canlı maç yakalandı: id={}", matchId);
 				handleMatchStart(match);
 				previousCount = 0;
 			}
 
 			if (currentEventCount > previousCount) {
-				log.info("[PROCESS] Maç {} yeni event: {} -> {}", matchId, previousCount, currentEventCount);
+				log.info("[PROCESS] Maç {} yeni event sayısı: {} -> {}", matchId, previousCount, currentEventCount);
 				for (int i = previousCount; i < currentEventCount; i++) {
 					Events newEvent = events.get(i);
 					handleNewEvent(match, newEvent, match.getTeams().getHome().getLogo());
@@ -84,22 +84,14 @@ public class FootballNotificationManager {
 
 		String dateString = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Istanbul"))
 				.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-		log.info("[PROCESS] fixturesByDate cache güncelleniyor, tarih={}", dateString);
 		cacheManager.updateFixturesCache(currentFixtures, dateString, "Europe/Istanbul");
 	}
 
-	
-	@Async("handleNewEvent")
 	public void handleNewEvent(FixtureModel match, Events event, String url) {
-		log.info("[EVENT] Maç={} tip={} oyuncu={} dakika={}", match.getFixture().getId(), event.getType(),
-				event.getPlayer() != null ? event.getPlayer().getName() : "?",
-				event.getTime() != null ? event.getTime().getElapsed() : "?");
-
 		String eventType = (event.getType() != null) ? event.getType() : "Gelişme";
 
-		// Yalnızca bildirim atmak istediğimiz event tiplerini işleyelim
-		if ("Card".equals(eventType) || "subst".equals(eventType)) {
-			return; // Kart ve Oyuncu Değişikliklerinde bildirim atılmıyor
+		if ("Card".equalsIgnoreCase(eventType) || "subst".equalsIgnoreCase(eventType)) {
+			return;
 		}
 
 		String title = "Maç Gelişmesi";
@@ -108,52 +100,62 @@ public class FootballNotificationManager {
 
 		String playerName = (event.getPlayer() != null) ? Optional.ofNullable(event.getPlayer().getName()).orElse("")
 				: "";
-		String time = (event.getTime() != null && event.getTime().getElapsed() != 0)
-				? event.getTime().getElapsed() + "'"
-				: "";
+		String time = (event.getTime() != null && event.getTime().getElapsed() != 0
+				&& event.getTime().getElapsed() != 0) ? event.getTime().getElapsed() + "'" : "";
 
 		String homeTeam = match.getTeams().getHome().getName();
 		String awayTeam = match.getTeams().getAway().getName();
 		Integer homeGoals = match.getGoals().getHome();
 		Integer awayGoals = match.getGoals().getAway();
 
-		// 1. Olay Tipine Göre Metinleri Hazırla
 		switch (eventType) {
+
 		case "Goal":
+
 			title = homeTeam + " - " + awayTeam;
+
 			body = homeGoals + "-" + awayGoals + " " + playerName + " " + time + " (" + event.getDetail() + ")";
+
 			break;
 
 		case "Var":
+
 			title = "VAR Kontrolü";
+
 			String varDetail = (event.getDetail() != null) ? event.getDetail() : "Karar bekleniyor...";
+
 			body = String.format("%s Olay: %s\n🏁 %s %s - %s %s", time, varDetail, homeTeam, homeGoals, awayGoals,
+
 					awayTeam);
+
 			break;
 
 		default:
+
 			body = String.format("%s (%s)\n🏁 %s %d - %d %s", time, eventType, homeTeam, homeGoals, awayGoals,
+
 					awayTeam);
+
 			break;
+
 		}
 
-		// 2. Data Map'ini ve Unique ID'yi Hazırla (İstediğiniz Kısım Buraya Geliyor)
-		String eventUniqueId = id + "_"
-				+ (event.getTime() != null ? event.getTime().getElapsed() : System.currentTimeMillis());
+		// Her olay için BENZERSİZ bir ID (deduplication için kritik)
+		String eventUniqueId = id + "_" + (event.getTime() != null ? event.getTime().getElapsed() : "0") + "_"
+				+ eventType + "_" + System.currentTimeMillis();
 
 		Map<String, String> data = new HashMap<>();
 		data.put("click_action", "FLUTTER_NOTIFICATION_CLICK");
 		data.put("status", "done");
 		data.put("screen", "MatchDetail");
 		data.put("fixtureId", id);
-		data.put("eventId", eventUniqueId); // React Native / Notifee tarafında Deduplication için
+		data.put("eventId", eventUniqueId);
 		data.put("title", title);
 		data.put("body", body);
 		if (url != null) {
 			data.put("logo", url);
 		}
 
-		// 3. Hedef Token'ları Bul
 		Integer playerId = null;
 		if (event.getPlayer() != null && event.getPlayer().getId() != null) {
 			try {
@@ -175,23 +177,16 @@ public class FootballNotificationManager {
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
-		//allTokens.add("dliskIDiQjSGQ3IqhpFBx3:APA91bEDaPttknTutBox6XuSb9cldOfNl2opbcS38VVQdjVLkis9orRzTw5yKWL2Jcbj_CrNLfB-Q-xwamU5LsZIyFJqfO_oE7coeY9tWZbiLs8TWWseDQ0");
 
-		// 4. Güncellenmiş Servise Data Map'ini Gönder
 		if (!allTokens.isEmpty()) {
-			log.info("[EVENT] {} token'a bildirim gönderiliyor", allTokens.size());
+			log.info("[EVENT] {} token'a event bildirimi gönderiliyor. EventId={}", allTokens.size(), eventUniqueId);
 			fcmService.sendMulticastNotification(allTokens, data);
-		} else {
-			log.debug("[EVENT] Maç={} için token bulunamadı, bildirim atlandı", id);
 		}
 	}
 
-	// Yeni eklenen maçlar için yardımcı fonksiyon
-	@Async("handleMatchStart")
 	public void handleMatchStart(FixtureModel match) {
-		log.info("[MATCH_START] {} vs {}", match.getTeams().getHome().getName(), match.getTeams().getAway().getName());
 		String id = match.getFixture().getId();
-		String title = "The match has started";
+		String title = "Maç Başladı! 🟢";
 		String body = match.getTeams().getHome().getName() + " - " + match.getTeams().getAway().getName();
 
 		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
@@ -206,28 +201,22 @@ public class FootballNotificationManager {
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
-			log.info("[MATCH_START] {} token'a başlangıç bildirimi gönderiliyor", allTokens.size());
 			fcmService.sendNotificationStartedOfMatches(allTokens, title, body, id);
 		}
 	}
 
 	public void handleMatchFinished(FixtureModel match) {
-		log.info("[MATCH_FINISH] {} vs {} | Skor: {}-{}", match.getTeams().getHome().getName(),
-				match.getTeams().getAway().getName(), match.getGoals().getHome(), match.getGoals().getAway());
 		String homeTeam = match.getTeams().getHome().getName();
 		String awayTeam = match.getTeams().getAway().getName();
 		String id = match.getFixture().getId();
-		int homeScore = match.getGoals().getHome();
-		int awayScore = match.getGoals().getAway();
-		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
-		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
+		int homeScore = (match.getGoals().getHome() != null) ? match.getGoals().getHome() : 0;
+		int awayScore = (match.getGoals().getAway() != null) ? match.getGoals().getAway() : 0;
 
-		String title = "The match has finished ⚽";
+		String title = "Maç Bitti 🏁";
 		String body = homeTeam + " " + homeScore + " - " + awayScore + " " + awayTeam;
 
-		String dateString = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Istanbul"))
-				.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-		cacheManager.updateFinishedFixtureCache(match, dateString, "Europe/Istanbul");
+		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
+		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
 
 		Set<String> uniqueTokens = new HashSet<>();
 		if (homeTeamId != null)
@@ -241,5 +230,4 @@ public class FootballNotificationManager {
 			fcmService.sendNotificationFinishedOfMatches(allTokens, title, body, id);
 		}
 	}
-
 }

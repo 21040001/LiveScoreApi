@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.APi.LiveScore.persistence.entity.LeagueList;
 import com.APi.LiveScore.persistence.entity.PlayerJson;
 import com.APi.LiveScore.persistence.entity.PlayerList;
 import com.APi.LiveScore.persistence.entity.TeamJson;
@@ -33,6 +34,10 @@ public class FavoriteService {
         return userStorageService.getAllFavoriPlayerById(deviceId);
     }
     
+    public List<LeagueList> getAllFavoriLeagueById(String deviceId) {
+        return userStorageService.getAllFavoriLeagueById(deviceId);
+    }
+    
     public void addTeamToUserTeamList(String userId, TeamJson team) {
         userStorageService.addTeamToFavorites(userId, team);
     }
@@ -43,6 +48,14 @@ public class FavoriteService {
     
     public void removePlayerFromUserPlayerList(String userId, Integer playerId) {
         userStorageService.removePlayerFromFavorites(userId, playerId);
+    }
+    
+    public void addLeagueToUserLeagueList(String userId, LeagueList player) {
+        userStorageService.addLeagueToFavorites(userId, player);
+    }
+    
+    public void removeLeagueFromUserLeagueList(String userId, Integer playerId) {
+        userStorageService.removeLeagueFromFavorites(userId, playerId);
     }
     
     // DÜZELTİLDİ: Doğru depo metodu çağrılıyor (removeTeamFromFavorites)

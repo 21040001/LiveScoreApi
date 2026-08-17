@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.APi.LiveScore.persistence.entity.LeagueList;
 import com.APi.LiveScore.persistence.entity.PlayerJson;
 import com.APi.LiveScore.persistence.entity.PlayerList;
 import com.APi.LiveScore.persistence.entity.TeamJson;
@@ -49,6 +50,12 @@ public class FavoriteController {
     	List<PlayerList> userConfig = favoriteService.getAllFavoriPlayerById(deviceId);
         return ResponseEntity.ok(userConfig);
     }
+    
+    @GetMapping("/user/leagues")
+    public ResponseEntity<List<LeagueList>> getUserFavoritesLeagues(@RequestParam String deviceId) {
+    	List<LeagueList> userConfig = favoriteService.getAllFavoriLeagueById(deviceId);
+        return ResponseEntity.ok(userConfig);
+    }
 
     @PostMapping("/teams")
     public ResponseEntity<String> addTeamToFavorites(
@@ -80,6 +87,22 @@ public class FavoriteController {
             @RequestParam String deviceId,
             @RequestParam Integer playerId) {
         favoriteService.removePlayerFromUserPlayerList(deviceId, playerId);
+        return ResponseEntity.ok("Oyuncu favorilerden çıkarıldı.");
+    }
+    
+    @PostMapping("/leagues")
+    public ResponseEntity<String> addLeagueToFavorites(
+            @RequestParam String deviceId,
+            @RequestBody LeagueList league) {
+        favoriteService.addLeagueToUserLeagueList(deviceId, league);
+        return ResponseEntity.ok("Oyuncu favorilere eklendi.");
+    }
+
+    @DeleteMapping("/leagues")
+    public ResponseEntity<String> removeLeagueFromFavorites(
+            @RequestParam String deviceId,
+            @RequestParam Integer leagueId) {
+        favoriteService.removeLeagueFromUserLeagueList(deviceId, leagueId);
         return ResponseEntity.ok("Oyuncu favorilerden çıkarıldı.");
     }
 

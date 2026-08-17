@@ -1,6 +1,7 @@
 package com.APi.LiveScore.persistence.repository;
 
 import com.APi.LiveScore.persistence.entity.Favorites;
+import com.APi.LiveScore.persistence.entity.LeagueList;
 import com.APi.LiveScore.persistence.entity.PlayerJson;
 import com.APi.LiveScore.persistence.entity.PlayerList;
 import com.APi.LiveScore.persistence.entity.TeamJson;
@@ -20,180 +21,244 @@ import java.util.List;
 @Service
 public class UserStorageService {
 
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private TeamJsonRepository teamJsonRepository;
-    @Autowired
-    private TeamRepository teamRepository;
-    @Autowired
-    private PlayerRepository playerRepository;
-    
-    public List<UserConfig> getUserWrapper() {
-        return userRepository.findAll();
-    }
+	@Autowired
+	private UserRepository userRepository;
+	@Autowired
+	private TeamJsonRepository teamJsonRepository;
+	@Autowired
+	private TeamRepository teamRepository;
+	@Autowired
+	private LeagueRepository leagueRepository;
+	@Autowired
+	private PlayerRepository playerRepository;
 
-    @Transactional
-    public void saveOrUpdateUser(UserConfig request) {
-        if (request == null || request.getDeviceId() == null) {
-            throw new IllegalArgumentException("Cihaz ID boş olamaz!");
-        }
+	public List<UserConfig> getUserWrapper() {
+		return userRepository.findAll();
+	}
 
-        UserConfig user = userRepository.findById(request.getDeviceId()).orElseGet(() -> {
-            UserConfig newUser = new UserConfig();
-            newUser.setDeviceId(request.getDeviceId());
-            return newUser;
-        });
+	@Transactional
+	public void saveOrUpdateUser(UserConfig request) {
+		if (request == null || request.getDeviceId() == null) {
+			throw new IllegalArgumentException("Cihaz ID boş olamaz!");
+		}
 
-        user.setDeviceToken(request.getDeviceToken());
-        userRepository.save(user);
-    }
+		UserConfig user = userRepository.findById(request.getDeviceId()).orElseGet(() -> {
+			UserConfig newUser = new UserConfig();
+			newUser.setDeviceId(request.getDeviceId());
+			return newUser;
+		});
 
-    @Transactional(readOnly = true)
-    public List<TeamList> getAllFavoriTeamById(String deviceId) {
-        // 1. Kullanıcının favori takım ID'lerini topla (Long tipine dönüştürerek)
-        List<Long> favoriteTeamIds = userRepository.findById(deviceId)
-            .map(user -> {
-                if (user.getFavorites() == null || 
-                    user.getFavorites().getTeams() == null || 
-                    user.getFavorites().getTeams().isEmpty()) {
-                    return Collections.<Long>emptyList();
-                }
+		user.setDeviceToken(request.getDeviceToken());
+		userRepository.save(user);
+	}
 
-                // TeamJson içindeki id Integer ise Long'a map ediyoruz
-                return user.getFavorites().getTeams().stream()
-                        .map(team -> team.getId().longValue())
-                        .toList();
-            })
-            .orElse(Collections.emptyList());
+	@Transactional(readOnly = true)
+	public List<TeamList> getAllFavoriTeamById(String deviceId) {
+		// 1. Kullanıcının favori takım ID'lerini topla (Long tipine dönüştürerek)
+		List<Long> favoriteTeamIds = userRepository.findById(deviceId).map(user -> {
+			if (user.getFavorites() == null || user.getFavorites().getTeams() == null
+					|| user.getFavorites().getTeams().isEmpty()) {
+				return Collections.<Long>emptyList();
+			}
 
-        // 2. Eğer favori yoksa boş liste dön
-        if (favoriteTeamIds.isEmpty()) {
-            return Collections.emptyList();
-        }
+			// TeamJson içindeki id Integer ise Long'a map ediyoruz
+			return user.getFavorites().getTeams().stream().map(team -> team.getId().longValue()).toList();
+		}).orElse(Collections.emptyList());
 
-        // 3. Sadece favori ID'lere karşılık gelen TeamList kayıtlarını DB'den getir
-        return teamRepository.findAllById(favoriteTeamIds);
-    }
-    
-    @Transactional(readOnly = true)
-    public List<PlayerList> getAllFavoriPlayerById(String deviceId) {
-        // 1. Kullanıcının favori takım ID'lerini topla (Long tipine dönüştürerek)
-        List<Long> favoritePlayerIds = userRepository.findById(deviceId)
-            .map(user -> {
-                if (user.getFavorites() == null || 
-                    user.getFavorites().getPlayers() == null || 
-                    user.getFavorites().getPlayers().isEmpty()) {
-                    return Collections.<Long>emptyList();
-                }
+		// 2. Eğer favori yoksa boş liste dön
+		if (favoriteTeamIds.isEmpty()) {
+			return Collections.emptyList();
+		}
 
-                // TeamJson içindeki id Integer ise Long'a map ediyoruz
-                return user.getFavorites().getPlayers().stream()
-                        .map(team -> team.getId().longValue())
-                        .toList();
-            })
-            .orElse(Collections.emptyList());
+		// 3. Sadece favori ID'lere karşılık gelen TeamList kayıtlarını DB'den getir
+		return teamRepository.findAllById(favoriteTeamIds);
+	}
 
-        // 2. Eğer favori yoksa boş liste dön
-        if (favoritePlayerIds.isEmpty()) {
-            return Collections.emptyList();
-        }
+	@Transactional(readOnly = true)
+	public List<PlayerList> getAllFavoriPlayerById(String deviceId) {
+		// 1. Kullanıcının favori takım ID'lerini topla (Long tipine dönüştürerek)
+		List<Long> favoritePlayerIds = userRepository.findById(deviceId).map(user -> {
+			if (user.getFavorites() == null || user.getFavorites().getPlayers() == null
+					|| user.getFavorites().getPlayers().isEmpty()) {
+				return Collections.<Long>emptyList();
+			}
 
-        // 3. Sadece favori ID'lere karşılık gelen TeamList kayıtlarını DB'den getir
-        return playerRepository.findAllById(favoritePlayerIds);
-    }
-    
-    @Transactional
-    @CacheEvict(value = "tokensByFavoriteTeam", key = "#newTeam.id", cacheManager = "repoCacheManager")
-    public void addTeamToFavorites(String deviceId, TeamJson newTeam) {
-        // DÜZELTİLDİ: Kullanıcı yoksa oluşturuluyor (orElseGet)
-        UserConfig user = userRepository.findById(deviceId).orElseGet(() -> {
-            UserConfig newUser = new UserConfig();
-            newUser.setDeviceId(deviceId);
-            return userRepository.save(newUser);
-        });
+			// TeamJson içindeki id Integer ise Long'a map ediyoruz
+			return user.getFavorites().getPlayers().stream().map(team -> team.getId().longValue()).toList();
+		}).orElse(Collections.emptyList());
 
-        if (user.getFavorites() == null) {
-            user.setFavorites(new Favorites());
-        }
-        if (user.getFavorites().getTeams() == null) {
-            user.getFavorites().setTeams(new ArrayList<>());
-        }
+		// 2. Eğer favori yoksa boş liste dön
+		if (favoritePlayerIds.isEmpty()) {
+			return Collections.emptyList();
+		}
 
-        TeamJson managedTeam = teamJsonRepository.findById(newTeam.getId())
-            .orElseGet(() -> teamJsonRepository.save(newTeam));
+		// 3. Sadece favori ID'lere karşılık gelen TeamList kayıtlarını DB'den getir
+		return playerRepository.findAllById(favoritePlayerIds);
+	}
 
-        boolean alreadyFavorited = user.getFavorites().getTeams().stream()
-                .anyMatch(t -> t.getId().equals(managedTeam.getId()));
+	@Transactional(readOnly = true)
+	public List<LeagueList> getAllFavoriLeagueById(String deviceId) {
+		// 1. Kullanıcının favori takım ID'lerini topla (Long tipine dönüştürerek)
+		List<Long> favoriteLeaguesIds = userRepository.findById(deviceId).map(user -> {
+			if (user.getFavorites() == null || user.getFavorites().getLeagues() == null
+					|| user.getFavorites().getLeagues().isEmpty()) {
+				return Collections.<Long>emptyList();
+			}
 
-        if (!alreadyFavorited) {
-            user.getFavorites().getTeams().add(managedTeam);
-            userRepository.save(user);
-        }
-    }
+			// TeamJson içindeki id Integer ise Long'a map ediyoruz
+			return user.getFavorites().getLeagues().stream().map(team -> team.getId().longValue()).toList();
+		}).orElse(Collections.emptyList());
 
-    @Transactional
-    @CacheEvict(value = "tokensByFavoriteTeam", key = "#teamId", cacheManager = "repoCacheManager")
-    public void removeTeamFromFavorites(String deviceId, Integer teamId) {
-        userRepository.findById(deviceId).ifPresent(user -> {
-            if (user.getFavorites() != null && user.getFavorites().getTeams() != null) {
-                boolean removed = user.getFavorites().getTeams()
-                        .removeIf(p -> p.getId().equals(teamId));
+		// 2. Eğer favori yoksa boş liste dön
+		if (favoriteLeaguesIds.isEmpty()) {
+			return Collections.emptyList();
+		}
 
-                if (removed) {
-                    userRepository.save(user);
-                }
-            }
-        });
-    }
-    
-    @Transactional
-    @CacheEvict(value = "tokensByFavoritePlayer", key = "#newPlayer.id", cacheManager = "repoCacheManager")
-    public void addPlayerToFavorites(String deviceId, PlayerJson newPlayer) {
-        UserConfig user = userRepository.findById(deviceId).orElseGet(() -> {
-            UserConfig newUser = new UserConfig();
-            newUser.setDeviceId(deviceId);
-            return userRepository.save(newUser);
-        });
+		// 3. Sadece favori ID'lere karşılık gelen TeamList kayıtlarını DB'den getir
+		return leagueRepository.findAllById(favoriteLeaguesIds);
+	}
 
-        if (user.getFavorites() == null) {
-            user.setFavorites(new Favorites());
-        }
-        if (user.getFavorites().getPlayers() == null) {
-            user.getFavorites().setPlayers(new ArrayList<>());
-        }
+	@Transactional
+	@CacheEvict(value = "tokensByFavoriteTeam", key = "#newTeam.id", cacheManager = "repoCacheManager")
+	public void addTeamToFavorites(String deviceId, TeamJson newTeam) {
+		// DÜZELTİLDİ: Kullanıcı yoksa oluşturuluyor (orElseGet)
+		UserConfig user = userRepository.findById(deviceId).orElseGet(() -> {
+			UserConfig newUser = new UserConfig();
+			newUser.setDeviceId(deviceId);
+			return userRepository.save(newUser);
+		});
 
-        boolean alreadyFavorited = user.getFavorites().getPlayers().stream()
-                .anyMatch(p -> p.getId().equals(newPlayer.getId()));
+		if (user.getFavorites() == null) {
+			user.setFavorites(new Favorites());
+		}
+		if (user.getFavorites().getTeams() == null) {
+			user.getFavorites().setTeams(new ArrayList<>());
+		}
 
-        if (!alreadyFavorited) {
-            user.getFavorites().getPlayers().add(newPlayer);
-            userRepository.save(user);
-        }
-    }
-    
-    @Transactional
-    @CacheEvict(value = "tokensByFavoritePlayer", key = "#playerId", cacheManager = "repoCacheManager")
-    public void removePlayerFromFavorites(String deviceId, Integer playerId) {
-        userRepository.findById(deviceId).ifPresent(user -> {
-            if (user.getFavorites() != null && user.getFavorites().getPlayers() != null) {
-                boolean removed = user.getFavorites().getPlayers()
-                        .removeIf(p -> p.getId().equals(playerId));
+		TeamJson managedTeam = teamJsonRepository.findById(newTeam.getId())
+				.orElseGet(() -> teamJsonRepository.save(newTeam));
 
-                if (removed) {
-                    userRepository.save(user);
-                }
-            }
-        });
-    }
+		boolean alreadyFavorited = user.getFavorites().getTeams().stream()
+				.anyMatch(t -> t.getId().equals(managedTeam.getId()));
 
-    @Cacheable(value = "tokensByFavoritePlayer", key = "#playerId", cacheManager = "repoCacheManager")
-    public List<String> getTokensByFavoritePlayer(int playerId) {
-        return userRepository.findTokensByFavoritePlayer(playerId);
-    }
+		if (!alreadyFavorited) {
+			user.getFavorites().getTeams().add(managedTeam);
+			userRepository.save(user);
+		}
+	}
 
-    @Cacheable(value = "tokensByFavoriteTeam", key = "#teamId", cacheManager = "repoCacheManager")
-    public List<String> getTokensByFavoriteTeam(int teamId) {
-        return userRepository.findTokensByFavoriteTeam(teamId);
-    }
+	@Transactional
+	@CacheEvict(value = "tokensByFavoriteTeam", key = "#teamId", cacheManager = "repoCacheManager")
+	public void removeTeamFromFavorites(String deviceId, Integer teamId) {
+		userRepository.findById(deviceId).ifPresent(user -> {
+			if (user.getFavorites() != null && user.getFavorites().getTeams() != null) {
+				boolean removed = user.getFavorites().getTeams().removeIf(p -> p.getId().equals(teamId));
+
+				if (removed) {
+					userRepository.save(user);
+				}
+			}
+		});
+	}
+
+	@Transactional
+	// @CacheEvict(value = "tokensByFavoriteTeam", key = "#newTeam.id", cacheManager
+	// = "repoCacheManager")
+	public void addLeagueToFavorites(String deviceId, LeagueList leagueList) {
+		// DÜZELTİLDİ: Kullanıcı yoksa oluşturuluyor (orElseGet)
+		UserConfig user = userRepository.findById(deviceId).orElseGet(() -> {
+			UserConfig newUser = new UserConfig();
+			newUser.setDeviceId(deviceId);
+			return userRepository.save(newUser);
+		});
+
+		if (user.getFavorites() == null) {
+			user.setFavorites(new Favorites());
+		}
+		if (user.getFavorites().getTeams() == null) {
+			user.getFavorites().setTeams(new ArrayList<>());
+		}
+
+		LeagueList managedTeam = leagueRepository.findById(leagueList.getId())
+				.orElseGet(() -> leagueRepository.save(leagueList));
+
+		boolean alreadyFavorited = user.getFavorites().getTeams().stream()
+				.anyMatch(t -> t.getId().equals(managedTeam.getId()));
+
+		if (!alreadyFavorited) {
+			user.getFavorites().getLeagues().add(managedTeam);
+			userRepository.save(user);
+		}
+	}
+
+	@Transactional
+   // @CacheEvict(value = "tokensByFavoriteTeam", key = "#teamId", cacheManager = "repoCacheManager")
+	public void removeLeagueFromFavorites(String deviceId, Integer leagueId) {
+	    if (leagueId == null) return;
+
+	    userRepository.findById(deviceId).ifPresent(user -> {
+	        if (user.getFavorites() != null && user.getFavorites().getLeagues() != null) {
+	            
+	            // intValue() ile primitive seviyede sayısal kıyaslama yapıyoruz (Tip uyuşmazlığını çözer)
+	            boolean removed = user.getFavorites().getLeagues()
+	                    .removeIf(league -> league.getId() != null && 
+	                                        league.getId().intValue() == leagueId.intValue());
+
+	            if (removed) {
+	                userRepository.save(user);
+	                System.out.println("Lig favorilerden başarıyla çıkarıldı. ID: " + leagueId);
+	            } else {
+	                System.out.println("Çıkarılmak istenen lig favorilerde bulunamadı. ID: " + leagueId);
+	            }
+	        }
+	    });
+	}
+	@Transactional
+	@CacheEvict(value = "tokensByFavoritePlayer", key = "#newPlayer.id", cacheManager = "repoCacheManager")
+	public void addPlayerToFavorites(String deviceId, PlayerJson newPlayer) {
+		UserConfig user = userRepository.findById(deviceId).orElseGet(() -> {
+			UserConfig newUser = new UserConfig();
+			newUser.setDeviceId(deviceId);
+			return userRepository.save(newUser);
+		});
+
+		if (user.getFavorites() == null) {
+			user.setFavorites(new Favorites());
+		}
+		if (user.getFavorites().getPlayers() == null) {
+			user.getFavorites().setPlayers(new ArrayList<>());
+		}
+
+		boolean alreadyFavorited = user.getFavorites().getPlayers().stream()
+				.anyMatch(p -> p.getId().equals(newPlayer.getId()));
+
+		if (!alreadyFavorited) {
+			user.getFavorites().getPlayers().add(newPlayer);
+			userRepository.save(user);
+		}
+	}
+
+	@Transactional
+	@CacheEvict(value = "tokensByFavoritePlayer", key = "#playerId", cacheManager = "repoCacheManager")
+	public void removePlayerFromFavorites(String deviceId, Integer playerId) {
+		userRepository.findById(deviceId).ifPresent(user -> {
+			if (user.getFavorites() != null && user.getFavorites().getPlayers() != null) {
+				boolean removed = user.getFavorites().getPlayers().removeIf(p -> p.getId().equals(playerId));
+
+				if (removed) {
+					userRepository.save(user);
+				}
+			}
+		});
+	}
+
+	@Cacheable(value = "tokensByFavoritePlayer", key = "#playerId", cacheManager = "repoCacheManager")
+	public List<String> getTokensByFavoritePlayer(int playerId) {
+		return userRepository.findTokensByFavoritePlayer(playerId);
+	}
+
+	@Cacheable(value = "tokensByFavoriteTeam", key = "#teamId", cacheManager = "repoCacheManager")
+	public List<String> getTokensByFavoriteTeam(int teamId) {
+		return userRepository.findTokensByFavoriteTeam(teamId);
+	}
 }

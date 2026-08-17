@@ -43,4 +43,8 @@ public class LeagueService {
 	public List<League> getActiveLeaguesByTeamAndSeason(int teamId) {
 		return SectionGroupedUtil.getActiveLeaguesByTeamAndSeason(data.getLeaguesByTeam(teamId).block());
 	}
+	
+	public List<Leagues> getAllLeague() {
+		return data.getAllLeagues().block();
+	}
 }

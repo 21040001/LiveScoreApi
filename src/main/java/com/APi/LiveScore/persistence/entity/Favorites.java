@@ -27,6 +27,15 @@ public class Favorites {
         inverseJoinColumns = @JoinColumn(name = "players_id")
     )
     private List<PlayerJson> players;
+    
+    // LİGLER İÇİN AYRI TABLO
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+        name = "favorites_leagues",
+        joinColumns = @JoinColumn(name = "favorites_id"),
+        inverseJoinColumns = @JoinColumn(name = "league_id")
+    )
+    private List<LeagueList> leagues;
 
 	public Long getId() {
 		return id;
@@ -50,6 +59,14 @@ public class Favorites {
 
 	public void setPlayers(List<PlayerJson> players) {
 		this.players = players;
+	}
+
+	public List<LeagueList> getLeagues() {
+		return leagues;
+	}
+
+	public void setLeagues(List<LeagueList> leagues) {
+		this.leagues = leagues;
 	}
 
     // Getter ve Setterlar...
