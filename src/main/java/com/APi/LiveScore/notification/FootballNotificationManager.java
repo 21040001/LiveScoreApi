@@ -217,7 +217,10 @@ public class FootballNotificationManager {
 
 		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
 		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
-
+		String dateString = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Istanbul"))
+				.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+		cacheManager.updateFinishedFixtureCache(match, dateString, "Europe/Istanbul");
+		
 		Set<String> uniqueTokens = new HashSet<>();
 		if (homeTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
