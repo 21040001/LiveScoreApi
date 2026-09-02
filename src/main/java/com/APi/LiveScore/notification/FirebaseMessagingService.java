@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import com.google.firebase.messaging.AndroidConfig;
+import com.google.firebase.messaging.AndroidConfig.Priority;
 import com.google.firebase.messaging.BatchResponse;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingException;
@@ -26,6 +28,9 @@ public class FirebaseMessagingService {
 	    MulticastMessage message = MulticastMessage.builder()
 	        .addAllTokens(tokens)
 	        .putAllData(data)
+	        .setAndroidConfig(AndroidConfig.builder()
+	            .setPriority(Priority.HIGH)
+	            .build())
 	        .build();
 
 	    try {
