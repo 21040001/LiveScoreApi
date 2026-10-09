@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import com.APi.LiveScore.dto.FixturesListByDate;
 import com.APi.LiveScore.persistence.entity.LeagueList;
 import com.APi.LiveScore.persistence.entity.PlayerList;
 import com.APi.LiveScore.persistence.entity.TeamList;
@@ -36,6 +36,16 @@ public class SearchController {
         // Her seferinde 20 sonuç dönmesi idealdir
         List<LeagueList> results = searchService.searchLeagues(q, page, 20);
         return ResponseEntity.ok(results);
+    }
+    
+    @GetMapping("/matches")
+    public ResponseEntity<List<FixturesListByDate>> searchMatches(
+            @RequestParam String q,
+            @RequestParam String date,                                   // yyyy-MM-dd
+            @RequestParam(defaultValue = "Europe/Istanbul") String timezone,
+            @RequestParam(defaultValue = "0") int page) {
+
+        return ResponseEntity.ok(searchService.searchMatches(q, date, timezone, page, 20));
     }
     
     @GetMapping("/players")

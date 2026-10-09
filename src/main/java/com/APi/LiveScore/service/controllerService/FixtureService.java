@@ -70,7 +70,8 @@ public class FixtureService {
 				api.getFixtureByTeamFilterOfSeason(id, timezone, season).block();
 		return mapper.mapperFixtur(fixtures);
 	}
-	@Cacheable(value = "lastFixtureResults", key = "#id + '|' + #timezone + '|' + #season") public List<FixtureModel> getLastFixturesResults(String teamId, int season, String leagueId, int countLastes) { 
+	   @Cacheable(value = "lastFixtureResults", key = "#teamId + '|' + #season + '|' + #leagueId + '|' + #countLastes")
+	   public List<FixtureModel> getLastFixturesResults(String teamId, int season, String leagueId, int countLastes) { 
 		return api.getLastFixturesByTeamId(teamId, season, leagueId, countLastes); 
 		}
 
@@ -81,7 +82,7 @@ public class FixtureService {
 
 	@Cacheable(
 		value = "fixturesByLeagueRange",
-		key = "#id + '|' + #season + '|' + #from + '|' + #to + '|' + #timezone"
+		key = "#id + '|' + #season"
 	)
 	public List<FixturesListByDate> getFixtureByLeague(
 			int id, int season) {
@@ -93,7 +94,7 @@ public class FixtureService {
 	
 	@Cacheable(
 			value = "nextFiveFixturesByLeagueRange",
-			key = "#id + '|' + #season + '|' + #from + '|' + #to + '|' + #timezone"
+			key = "#id + '|' + #season"
 		)
 		public List<FixturesListByDate> getNextFiveFixtureByLeague(
 				int id, int season) {
