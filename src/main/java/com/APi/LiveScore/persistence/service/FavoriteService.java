@@ -70,4 +70,8 @@ public class FavoriteService {
     public List<String> getTokensByPlayerId(int playerId){
         return userStorageService.getTokensByFavoritePlayer(playerId);
     }
+    
+    public List<String> getTokensByLeagueId(long leagueId){
+        return userStorageService.getTokensByFavoriteLeague(leagueId);
+    }
 }

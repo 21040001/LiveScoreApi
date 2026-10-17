@@ -83,7 +83,7 @@ public class ApiConfig {
     @Bean(name = "repoCacheManager")
     public CacheManager repoCacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
-        cacheManager.setCacheNames(Arrays.asList("tokensByFavoritePlayer","tokensByFavoriteTeam"));
+        cacheManager.setCacheNames(Arrays.asList("tokensByFavoritePlayer","tokensByFavoriteTeam","tokensByFavoriteLeague"));
         cacheManager.setCaffeine(caffeineCacheBuilder(60, 1000));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;

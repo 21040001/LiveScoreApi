@@ -27,4 +27,9 @@ public interface UserRepository extends JpaRepository<UserConfig, String> {
 			+ "AND u.deviceToken IS NOT NULL")
 	List<String> findTokensByFavoritePlayer(@Param("playerId") int playerId);
 
+	// Ligi favoriye ekleyen kullanıcıların tokenları
+	@Query(value = "SELECT DISTINCT u.device_token " + "FROM users u "
+			+ "JOIN favorites_leagues fl ON u.favorites_id = fl.favorites_id " + "WHERE fl.league_id = :leagueId "
+			+ "AND u.device_token IS NOT NULL", nativeQuery = true)
+	List<String> findTokensByFavoriteLeague(@Param("leagueId") long leagueId);
 }

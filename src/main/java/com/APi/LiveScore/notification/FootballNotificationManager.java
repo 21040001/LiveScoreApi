@@ -178,6 +178,8 @@ public class FootballNotificationManager {
 		Integer homeTeamId = (match.getTeams().getHome() != null) ? match.getTeams().getHome().getId() : null;
 		Integer awayTeamId = (match.getTeams().getAway() != null) ? match.getTeams().getAway().getId() : null;
 
+		
+		
 		Set<String> uniqueTokens = new HashSet<>();
 		if (playerId != null)
 			uniqueTokens.addAll(favService.getTokensByPlayerId(playerId));
@@ -186,6 +188,9 @@ public class FootballNotificationManager {
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
 
+		if ("Goal".equalsIgnoreCase(eventType))
+			uniqueTokens.addAll(getLeagueTokens(match));
+		
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
@@ -207,7 +212,7 @@ public class FootballNotificationManager {
 			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
-
+		uniqueTokens.addAll(getLeagueTokens(match));
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
@@ -240,7 +245,7 @@ public class FootballNotificationManager {
 			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
 		if (awayTeamId != null)
 			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
-
+		uniqueTokens.addAll(getLeagueTokens(match));
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
@@ -251,6 +256,17 @@ public class FootballNotificationManager {
 			extra.put("homeGoals", String.valueOf(homeScore));
 			extra.put("awayGoals", String.valueOf(awayScore));
 			fcmService.sendNotificationFinishedOfMatches(allTokens, title, body, id, extra);
+		}
+	}
+	
+	private List<String> getLeagueTokens(FixtureModel match) {
+		try {
+			if (match.getLeague() == null || match.getLeague().getId() == null) return List.of();
+			long leagueId = Long.parseLong(match.getLeague().getId().trim());
+			return favService.getTokensByLeagueId(leagueId);
+		} catch (Exception e) {
+			log.warn("[LEAGUE] Lig token'ları alınamadı: {}", e.getMessage());
+			return List.of();
 		}
 	}
 }

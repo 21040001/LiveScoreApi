@@ -261,4 +261,8 @@ public class UserStorageService {
 	public List<String> getTokensByFavoriteTeam(int teamId) {
 		return userRepository.findTokensByFavoriteTeam(teamId);
 	}
+	@Cacheable(value = "tokensByFavoriteLeague", key = "#leagueId", cacheManager = "repoCacheManager")
+	public List<String> getTokensByFavoriteLeague(long leagueId) {
+		return userRepository.findTokensByFavoriteLeague(leagueId);
+	}
 }
