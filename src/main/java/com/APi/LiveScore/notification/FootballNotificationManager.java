@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -155,6 +155,16 @@ public class FootballNotificationManager {
 		if (url != null) {
 			data.put("logo", url);
 		}
+		// Dil-bağımsız alanlar: metni telefon kullanıcının diline göre oluşturur
+		data.put("type", "Goal".equals(eventType) ? "GOAL" : "Var".equals(eventType) ? "VAR" : "EVENT");
+		data.put("eventType", eventType);
+		data.put("home", Objects.toString(homeTeam, ""));
+		data.put("away", Objects.toString(awayTeam, ""));
+		data.put("homeGoals", Objects.toString(homeGoals, "0"));
+		data.put("awayGoals", Objects.toString(awayGoals, "0"));
+		data.put("player", playerName);
+		data.put("minute", event.getTime() != null ? String.valueOf(event.getTime().getElapsed()) : "");
+		data.put("detail", Objects.toString(event.getDetail(), ""));
 
 		Integer playerId = null;
 		if (event.getPlayer() != null && event.getPlayer().getId() != null) {
@@ -201,7 +211,11 @@ public class FootballNotificationManager {
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
-			fcmService.sendNotificationStartedOfMatches(allTokens, title, body, id);
+			Map<String, String> extra = new HashMap<>();
+			extra.put("type", "MATCH_START");
+			extra.put("home", match.getTeams().getHome().getName());
+			extra.put("away", match.getTeams().getAway().getName());
+			fcmService.sendNotificationStartedOfMatches(allTokens, title, body, id, extra);
 		}
 	}
 
@@ -230,7 +244,13 @@ public class FootballNotificationManager {
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
-			fcmService.sendNotificationFinishedOfMatches(allTokens, title, body, id);
+			Map<String, String> extra = new HashMap<>();
+			extra.put("type", "MATCH_END");
+			extra.put("home", homeTeam);
+			extra.put("away", awayTeam);
+			extra.put("homeGoals", String.valueOf(homeScore));
+			extra.put("awayGoals", String.valueOf(awayScore));
+			fcmService.sendNotificationFinishedOfMatches(allTokens, title, body, id, extra);
 		}
 	}
 }

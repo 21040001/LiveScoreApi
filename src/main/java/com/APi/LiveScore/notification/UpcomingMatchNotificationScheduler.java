@@ -124,7 +124,12 @@ public class UpcomingMatchNotificationScheduler {
         List<String> allTokens = new ArrayList<>(uniqueTokens);
         
         if (!allTokens.isEmpty()) {
-            fcmService.sendUpcomingMatchNotification(allTokens, title, body, fixtureId);
+            Map<String, String> extra = new HashMap<>();
+            extra.put("type", "UPCOMING");
+            extra.put("home", homeTeam);
+            extra.put("away", awayTeam);
+            extra.put("minutesBefore", String.valueOf(minutesBefore));
+            fcmService.sendUpcomingMatchNotification(allTokens, title, body, fixtureId, extra);
         }
     }
 

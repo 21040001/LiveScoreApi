@@ -56,8 +56,8 @@ public class CacheManagerUtils {
 						fixturesList.setHomeScore(liveMatch.getGoals().getHome());
 						fixturesList.setExtraTimeAwayScore(liveMatch.getScore().getExtratime().getAway());
 						fixturesList.setExtraTimeHomeScore(liveMatch.getScore().getExtratime().getHome());
-						fixturesList.setPenaltyAwayScore(liveMatch.getScore().getExtratime().getAway());
-						fixturesList.setPenaltyHomeScore(liveMatch.getScore().getExtratime().getHome());
+						fixturesList.setPenaltyAwayScore(liveMatch.getScore().getPenalty().getAway());
+						fixturesList.setPenaltyHomeScore(liveMatch.getScore().getPenalty().getHome());
 						fixturesList.setElapsed(liveMatch.getFixture().getStatus().getElapsed());
 						fixturesList.setStatu(liveMatch.getFixture().getStatus().getShortStatus());
 						log.debug("[CACHE] Maç {} elapsed güncellendi: {} -> {}", fixturesList.getId(), oldElapsed, liveMatch.getFixture().getStatus().getElapsed());

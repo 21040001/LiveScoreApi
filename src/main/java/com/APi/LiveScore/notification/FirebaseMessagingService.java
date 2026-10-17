@@ -18,75 +18,57 @@ import com.google.firebase.messaging.MulticastMessage;
 
 @Service
 public class FirebaseMessagingService {
-	
+
 	private static final Logger log = LoggerFactory.getLogger(FirebaseMessagingService.class);
 
 	@Async("multicastNotification")
 	public void sendMulticastNotification(List<String> tokens, Map<String, String> data) {
-	    if (tokens == null || tokens.isEmpty()) return;
+		if (tokens == null || tokens.isEmpty()) return;
 
-	    MulticastMessage message = MulticastMessage.builder()
-	        .addAllTokens(tokens)
-	        .putAllData(data)
-	        .setAndroidConfig(AndroidConfig.builder()
-	            .setPriority(Priority.HIGH)
-	            .build())
-	        .build();
+		MulticastMessage message = MulticastMessage.builder()
+				.addAllTokens(tokens)
+				.putAllData(data)
+				.setAndroidConfig(AndroidConfig.builder().setPriority(Priority.HIGH).build())
+				.build();
 
-	    try {
-	        BatchResponse response = FirebaseMessaging.getInstance().sendEachForMulticast(message);
-	        log.info("[FCM] Data notification gönderildi. Başarılı: {}, Başarısız: {}", 
-	        		response.getSuccessCount(), response.getFailureCount());
-	    } catch (FirebaseMessagingException e) {
-	        log.error("[FCM] Data notification hatası: ", e);
-	    }
+		try {
+			BatchResponse response = FirebaseMessaging.getInstance().sendEachForMulticast(message);
+			log.info("[FCM] Data notification gönderildi. Başarılı: {}, Başarısız: {}",
+					response.getSuccessCount(), response.getFailureCount());
+		} catch (FirebaseMessagingException e) {
+			log.error("[FCM] Data notification hatası: ", e);
+		}
 	}
-    
-    @Async("startedOfMatches")
-    public void sendNotificationStartedOfMatches(List<String> tokens, String title, String body, String id) {
-        if (tokens == null || tokens.isEmpty()) return;
-        
-        Map<String, String> data = new HashMap<>();
-        data.put("click_action", "FLUTTER_NOTIFICATION_CLICK");
-        data.put("status", "done"); 
-        data.put("screen", "MatchDetail");
-        data.put("fixtureId", id);
-        data.put("title", title);
-        data.put("body", body);
-        data.put("eventId", id + "_START");
 
-        sendMulticastNotification(tokens, data);
-    }
-    
-    @Async("finishedOfMatches")
-    public void sendNotificationFinishedOfMatches(List<String> tokens, String title, String body, String id) {
-        if (tokens == null || tokens.isEmpty()) return;
-        
-        Map<String, String> data = new HashMap<>();
-        data.put("click_action", "FLUTTER_NOTIFICATION_CLICK");
-        data.put("status", "done"); 
-        data.put("screen", "MatchDetail");
-        data.put("fixtureId", id);
-        data.put("title", title);
-        data.put("body", body);
-        data.put("eventId", id + "_FINISH");
+	/** Ortak alanlar + dil-bağımsız ekstra alanlar (FCM null değer kabul etmez, boş string yapıyoruz) */
+	private Map<String, String> buildData(String id, String title, String body, String eventId, Map<String, String> extra) {
+		Map<String, String> data = new HashMap<>();
+		data.put("click_action", "FLUTTER_NOTIFICATION_CLICK");
+		data.put("status", "done");
+		data.put("screen", "MatchDetail");
+		data.put("fixtureId", id);
+		data.put("title", title);   // eski uygulama sürümleri için
+		data.put("body", body);     // eski uygulama sürümleri için
+		data.put("eventId", eventId);
+		if (extra != null) extra.forEach((k, v) -> data.put(k, v == null ? "" : v));
+		return data;
+	}
 
-        sendMulticastNotification(tokens, data);
-    }
+	@Async("startedOfMatches")
+	public void sendNotificationStartedOfMatches(List<String> tokens, String title, String body, String id, Map<String, String> extra) {
+		if (tokens == null || tokens.isEmpty()) return;
+		sendMulticastNotification(tokens, buildData(id, title, body, id + "_START", extra));
+	}
 
-    @Async("upcomingMatchNotification")
-    public void sendUpcomingMatchNotification(List<String> tokens, String title, String body, String id) {
-        if (tokens == null || tokens.isEmpty()) return;
+	@Async("finishedOfMatches")
+	public void sendNotificationFinishedOfMatches(List<String> tokens, String title, String body, String id, Map<String, String> extra) {
+		if (tokens == null || tokens.isEmpty()) return;
+		sendMulticastNotification(tokens, buildData(id, title, body, id + "_FINISH", extra));
+	}
 
-        Map<String, String> data = new HashMap<>();
-        data.put("click_action", "FLUTTER_NOTIFICATION_CLICK");
-        data.put("status", "done");
-        data.put("screen", "MatchDetail");
-        data.put("fixtureId", id);
-        data.put("title", title);
-        data.put("body", body);
-        data.put("eventId", id + "_UPCOMING");
-
-        sendMulticastNotification(tokens, data);
-    }
+	@Async("upcomingMatchNotification")
+	public void sendUpcomingMatchNotification(List<String> tokens, String title, String body, String id, Map<String, String> extra) {
+		if (tokens == null || tokens.isEmpty()) return;
+		sendMulticastNotification(tokens, buildData(id, title, body, id + "_UPCOMING", extra));
+	}
 }
