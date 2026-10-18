@@ -10,35 +10,39 @@ import jakarta.persistence.Table;
 @Table(name = "user_settings")
 public class SettingJson {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // Veritabanı için birincil anahtar
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id; // Veritabanı için birincil anahtar
 
-    private boolean notificationsEnabled;
-    private String language;
+	// Ana anahtar: kapalıysa hiçbir bildirim gönderilmez
+	private boolean notificationsEnabled = true;
 
-    // Getter ve Setterlar
-    public Long getId() {
-        return id;
-    }
+	// Tür bazlı tercihler (null = açık kabul edilir; eski kayıtlar için)
+	private Boolean notifyGoals = true;
+	private Boolean notifyMatchStatus = true;
+	private Boolean notifyLineups = true;
+	private Boolean notifyUpcoming = true;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+	private String language;
 
-    public boolean isNotificationsEnabled() {
-        return notificationsEnabled;
-    }
+	public Long getId() { return id; }
+	public void setId(Long id) { this.id = id; }
 
-    public void setNotificationsEnabled(boolean notificationsEnabled) {
-        this.notificationsEnabled = notificationsEnabled;
-    }
+	public boolean isNotificationsEnabled() { return notificationsEnabled; }
+	public void setNotificationsEnabled(boolean notificationsEnabled) { this.notificationsEnabled = notificationsEnabled; }
 
-    public String getLanguage() {
-        return language;
-    }
+	public Boolean getNotifyGoals() { return notifyGoals; }
+	public void setNotifyGoals(Boolean notifyGoals) { this.notifyGoals = notifyGoals; }
 
-    public void setLanguage(String language) {
-        this.language = language;
-    }
+	public Boolean getNotifyMatchStatus() { return notifyMatchStatus; }
+	public void setNotifyMatchStatus(Boolean notifyMatchStatus) { this.notifyMatchStatus = notifyMatchStatus; }
+
+	public Boolean getNotifyLineups() { return notifyLineups; }
+	public void setNotifyLineups(Boolean notifyLineups) { this.notifyLineups = notifyLineups; }
+
+	public Boolean getNotifyUpcoming() { return notifyUpcoming; }
+	public void setNotifyUpcoming(Boolean notifyUpcoming) { this.notifyUpcoming = notifyUpcoming; }
+
+	public String getLanguage() { return language; }
+	public void setLanguage(String language) { this.language = language; }
 }

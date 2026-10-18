@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import com.APi.LiveScore.persistence.entity.LeagueList;
 import com.APi.LiveScore.persistence.entity.PlayerJson;
 import com.APi.LiveScore.persistence.entity.PlayerList;
+import com.APi.LiveScore.persistence.entity.SettingJson;
 import com.APi.LiveScore.persistence.entity.TeamJson;
 import com.APi.LiveScore.persistence.entity.TeamList;
 import com.APi.LiveScore.persistence.entity.UserConfig;
@@ -104,6 +105,20 @@ public class FavoriteController {
             @RequestParam Integer leagueId) {
         favoriteService.removeLeagueFromUserLeagueList(deviceId, leagueId);
         return ResponseEntity.ok("Oyuncu favorilerden çıkarıldı.");
+    }
+
+    /* ===== Bildirim ayarları ===== */
+
+    @GetMapping("/settings")
+    public ResponseEntity<SettingJson> getSettings(@RequestParam String deviceId) {
+        SettingJson settings = favoriteService.getSettings(deviceId);
+        // Kayıt yoksa varsayılan (hepsi açık) ayarları dön
+        return ResponseEntity.ok(settings != null ? settings : new SettingJson());
+    }
+
+    @PutMapping("/settings")
+    public ResponseEntity<SettingJson> updateSettings(@RequestParam String deviceId, @RequestBody SettingJson settings) {
+        return ResponseEntity.ok(favoriteService.updateSettings(deviceId, settings));
     }
 
     @GetMapping("/tokens/player")

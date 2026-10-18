@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.APi.LiveScore.persistence.entity.LeagueList;
 import com.APi.LiveScore.persistence.entity.PlayerJson;
 import com.APi.LiveScore.persistence.entity.PlayerList;
+import com.APi.LiveScore.persistence.entity.SettingJson;
+import com.APi.LiveScore.notification.NotificationType;
 import com.APi.LiveScore.persistence.entity.TeamJson;
 import com.APi.LiveScore.persistence.entity.TeamList;
 import com.APi.LiveScore.persistence.entity.UserConfig;
@@ -63,15 +65,37 @@ public class FavoriteService {
         userStorageService.removeTeamFromFavorites(userId, teamId);
     }
     
+    // Eski imzalar: sadece ana bildirim anahtarına bakar
     public List<String> getTokensByTeamId(int teamId){
-        return userStorageService.getTokensByFavoriteTeam(teamId);
+        return getTokensByTeamId(teamId, NotificationType.ANY);
     }
-    
+
     public List<String> getTokensByPlayerId(int playerId){
-        return userStorageService.getTokensByFavoritePlayer(playerId);
+        return getTokensByPlayerId(playerId, NotificationType.ANY);
     }
-    
+
     public List<String> getTokensByLeagueId(long leagueId){
-        return userStorageService.getTokensByFavoriteLeague(leagueId);
+        return getTokensByLeagueId(leagueId, NotificationType.ANY);
+    }
+
+    // Tür bazlı: kullanıcının o bildirim türünü kapatıp kapatmadığına da bakar
+    public List<String> getTokensByTeamId(int teamId, NotificationType type){
+        return userStorageService.getTokensByFavoriteTeam(teamId, type.name());
+    }
+
+    public List<String> getTokensByPlayerId(int playerId, NotificationType type){
+        return userStorageService.getTokensByFavoritePlayer(playerId, type.name());
+    }
+
+    public List<String> getTokensByLeagueId(long leagueId, NotificationType type){
+        return userStorageService.getTokensByFavoriteLeague(leagueId, type.name());
+    }
+
+    public SettingJson getSettings(String deviceId) {
+        return userStorageService.getSettings(deviceId);
+    }
+
+    public SettingJson updateSettings(String deviceId, SettingJson settings) {
+        return userStorageService.updateSettings(deviceId, settings);
     }
 }

@@ -118,18 +118,13 @@ public class UpcomingMatchNotificationScheduler {
         Integer awayTeamId = fixture.getAwayTeamId();
 
         Set<String> uniqueTokens = new HashSet<>();
-        if (homeTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
-        if (awayTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
+        if (homeTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId, NotificationType.UPCOMING));
+        if (awayTeamId != null) uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId, NotificationType.UPCOMING));
 
         List<String> allTokens = new ArrayList<>(uniqueTokens);
         
         if (!allTokens.isEmpty()) {
-            Map<String, String> extra = new HashMap<>();
-            extra.put("type", "UPCOMING");
-            extra.put("home", homeTeam);
-            extra.put("away", awayTeam);
-            extra.put("minutesBefore", String.valueOf(minutesBefore));
-            fcmService.sendUpcomingMatchNotification(allTokens, title, body, fixtureId, extra);
+            fcmService.sendUpcomingMatchNotification(allTokens, title, body, fixtureId);
         }
     }
 

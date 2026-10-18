@@ -182,14 +182,14 @@ public class FootballNotificationManager {
 		
 		Set<String> uniqueTokens = new HashSet<>();
 		if (playerId != null)
-			uniqueTokens.addAll(favService.getTokensByPlayerId(playerId));
+			uniqueTokens.addAll(favService.getTokensByPlayerId(playerId, NotificationType.GOAL));
 		if (homeTeamId != null)
-			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
+			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId, NotificationType.GOAL));
 		if (awayTeamId != null)
-			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
+			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId, NotificationType.GOAL));
 
 		if ("Goal".equalsIgnoreCase(eventType))
-			uniqueTokens.addAll(getLeagueTokens(match));
+			uniqueTokens.addAll(getLeagueTokens(match, NotificationType.GOAL));
 		
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
@@ -209,10 +209,10 @@ public class FootballNotificationManager {
 
 		Set<String> uniqueTokens = new HashSet<>();
 		if (homeTeamId != null)
-			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
+			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId, NotificationType.MATCH_STATUS));
 		if (awayTeamId != null)
-			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
-		uniqueTokens.addAll(getLeagueTokens(match));
+			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId, NotificationType.MATCH_STATUS));
+		uniqueTokens.addAll(getLeagueTokens(match, NotificationType.MATCH_STATUS));
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
@@ -242,10 +242,11 @@ public class FootballNotificationManager {
 		
 		Set<String> uniqueTokens = new HashSet<>();
 		if (homeTeamId != null)
-			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId));
+			uniqueTokens.addAll(favService.getTokensByTeamId(homeTeamId, NotificationType.MATCH_STATUS));
 		if (awayTeamId != null)
-			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId));
-		uniqueTokens.addAll(getLeagueTokens(match));
+			uniqueTokens.addAll(favService.getTokensByTeamId(awayTeamId, NotificationType.MATCH_STATUS));
+		uniqueTokens.addAll(getLeagueTokens(match, NotificationType.MATCH_STATUS));
+
 		List<String> allTokens = new ArrayList<>(uniqueTokens);
 
 		if (!allTokens.isEmpty()) {
@@ -259,11 +260,11 @@ public class FootballNotificationManager {
 		}
 	}
 	
-	private List<String> getLeagueTokens(FixtureModel match) {
+	private List<String> getLeagueTokens(FixtureModel match, NotificationType type) {
 		try {
 			if (match.getLeague() == null || match.getLeague().getId() == null) return List.of();
 			long leagueId = Long.parseLong(match.getLeague().getId().trim());
-			return favService.getTokensByLeagueId(leagueId);
+			return favService.getTokensByLeagueId(leagueId, type);
 		} catch (Exception e) {
 			log.warn("[LEAGUE] Lig token'ları alınamadı: {}", e.getMessage());
 			return List.of();

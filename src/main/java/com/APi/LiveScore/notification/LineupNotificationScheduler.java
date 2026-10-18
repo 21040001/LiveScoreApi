@@ -95,8 +95,8 @@ public class LineupNotificationScheduler {
 
 		// Önce takipçi var mı bak: yoksa API kotası harcama
 		Set<String> tokens = new HashSet<>();
-		if (fixture.getHomeTeamId() != null) tokens.addAll(favService.getTokensByTeamId(fixture.getHomeTeamId()));
-		if (fixture.getAwayTeamId() != null) tokens.addAll(favService.getTokensByTeamId(fixture.getAwayTeamId()));
+		if (fixture.getHomeTeamId() != null) tokens.addAll(favService.getTokensByTeamId(fixture.getHomeTeamId(), NotificationType.LINEUPS));
+		if (fixture.getAwayTeamId() != null) tokens.addAll(favService.getTokensByTeamId(fixture.getAwayTeamId(), NotificationType.LINEUPS));
 		if (tokens.isEmpty()) return;
 
 		// Kadro dolu gelirse önbelleğe de girer, kullanıcı bildirime tıklayınca hızlı açılır
