@@ -47,7 +47,7 @@ public class ApiConfig {
     @Primary
     public CacheManager cacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
-        cacheManager.setCacheNames(Arrays.asList("teamActiveLeague","teamLeague","nextFiveFixturesByLeagueRange","leagueById","playerSeasons","coach","taransfers","playerStatistic","player","leagueStandings","leagueTopScorer","nextThreeFixturesByDate","lastFiveFixturesById","teamInfoCacheById","teamSattisticsCacheById","teamDtoInfoCacheById","teamSquadCacheById","fixtureH2H","lastFixtureResults","fixturePlayerStatistics","fixtureStatistics","fixtureLineups","fixtureEvents","fixturesByPlayerSeason","fixturesByLeagueAndTeam","fixturesByLeagueSeason","fixturesByLeagueRange","fixturesByTeamSeason"));
+        cacheManager.setCacheNames(Arrays.asList("teamActiveLeague","teamLeague","nextFiveFixturesByLeagueRange","leagueById","playerSeasons","coach","taransfers","playerStatistic","player","leagueStandings","leagueTopScorer","nextThreeFixturesByDate","lastFiveFixturesById","teamInfoCacheById","teamSattisticsCacheById","teamDtoInfoCacheById","teamSquadCacheById","fixtureH2H","lastFixtureResults","fixturePlayerStatistics","fixtureStatistics","fixtureLineups","fixtureEvents","fixturesByPlayerSeason","fixturesByLeagueAndTeam","fixturesByLeagueSeason","fixturesByLeagueRange","fixturesByTeamSeason","playerTrophies","playerSidelined","playerTeams","playerRecent"));
         cacheManager.setCaffeine(caffeineCacheBuilder(30,200));
         cacheManager.setAsyncCacheMode(false);
         return cacheManager;
