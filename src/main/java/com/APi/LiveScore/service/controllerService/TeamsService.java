@@ -36,7 +36,7 @@ public class TeamsService {
 		return dataService.getSquadByTeamId(id).block();
 	}
 	
-	@Cacheable(value = "teamSattisticsCacheById", key = "#teamId")
+	@Cacheable(value = "teamSattisticsCacheById", key = "#teamId + '|' + #season")
 	public List<TeamStatistics> getTeamStatisticsByIdAndSeasonAndLeague(String teamId, int season) {
 		List<League> leagues= leagueService.getActiveLeaguesByTeamAndSeason(Integer.valueOf(teamId));
 		List<TeamStatistics> listStat=new ArrayList<>();
@@ -84,6 +84,10 @@ public class TeamsService {
 		t.setCountry(team.getFirst().getTeam().getCountry());
 		t.setCoach(null);
 		t.setCapacity(team.getFirst().getVenue().getCapacity());
+		t.setCity(team.getFirst().getVenue().getCity());
+		t.setVenueImage(team.getFirst().getVenue().getImage());
+		t.setSurface(team.getFirst().getVenue().getSurface());
+		t.setNational(team.getFirst().getTeam().isNational());
 		
 		return t;
 	}

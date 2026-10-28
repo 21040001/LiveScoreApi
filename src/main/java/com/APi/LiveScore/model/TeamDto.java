@@ -15,6 +15,11 @@ public class TeamDto {
     private String capacity;
     private String logo;
     private List<PlayerDto> squad;
+    // Stadyum ve kulüp ek bilgileri (API-Football /teams → venue)
+    private String city;
+    private String venueImage;
+    private String surface;
+    private boolean national;
 
     // Constructors
     public TeamDto() {}
@@ -132,4 +137,13 @@ public class TeamDto {
                 ", squadSize=" + (squad != null ? squad.size() : 0) +
                 '}';
     }
+
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public String getVenueImage() { return venueImage; }
+    public void setVenueImage(String venueImage) { this.venueImage = venueImage; }
+    public String getSurface() { return surface; }
+    public void setSurface(String surface) { this.surface = surface; }
+    public boolean isNational() { return national; }
+    public void setNational(boolean national) { this.national = national; }
 }
