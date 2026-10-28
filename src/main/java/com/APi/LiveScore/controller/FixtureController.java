@@ -1,6 +1,7 @@
 package com.APi.LiveScore.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -124,4 +125,20 @@ public class FixtureController {
 		return service.getLastFixturesResults(teamId, season, leagueId, countLastes);
 	}
 
+
+	@Autowired
+	private com.APi.LiveScore.service.controllerService.FixtureExtraService extra;
+
+	/** Maç tahmini: kazanma olasılıkları, form ve karşılaştırma (API-Football /predictions) */
+	@GetMapping(value = "/prediction")
+	public Map<String, Object> getFixturePrediction(@RequestParam String fixtureId) {
+		return extra.getPrediction(fixtureId);
+	}
+
+	/** Oyuncuların maçtaki puan, dakika, gol, asist, kart bilgileri (takım ve forma numarasıyla) */
+	@GetMapping(value = "/playerStats")
+	public List<Map<String, Object>> getFixturePlayerStats(@RequestParam String fixtureId,
+			@RequestParam(defaultValue = "false") boolean finished) {
+		return extra.getPlayerStats(fixtureId, finished);
+	}
 }
