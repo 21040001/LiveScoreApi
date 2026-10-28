@@ -20,7 +20,6 @@ public class LeagueService {
 	private LeaguesDataService data ; 
 	
 	@Cacheable(value = "leagueById", key = "#id")
-	@Cacheable(value = "leagueById", key = "#id") // eskiden her açılışta API'ye gidiyordu
 	public Leagues getLeagueById(String id) {
 		return data.getLeague(id).block();
 	}
