@@ -1,6 +1,7 @@
 package com.APi.LiveScore.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,9 @@ public class LeagueController {
 
 	@Autowired
 	private LeagueService service;
+
+	@Autowired
+	private com.APi.LiveScore.service.controllerService.LeagueExtraService extra;
 	
 	@GetMapping("")
 	public Leagues getLeagueById(@RequestParam String id) {
@@ -44,5 +48,12 @@ public class LeagueController {
 	@GetMapping("/active/team")
 	public List<League> getActiveLeagueByTeam(@RequestParam int teamId) {
 		return service.getActiveLeaguesByTeamAndSeason(teamId);
+	}
+
+	/** Oyuncu sıralaması: type = goals | assists | yellow | red (en fazla 20 oyuncu) */
+	@GetMapping("/topPlayers")
+	public List<Map<String, Object>> getLeagueTopPlayers(@RequestParam String league, @RequestParam String season,
+			@RequestParam(defaultValue = "goals") String type) {
+		return extra.getTopPlayers(league, season, type);
 	}
 }
