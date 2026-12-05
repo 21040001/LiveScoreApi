@@ -100,7 +100,7 @@ public class ApiConfig {
     
     
     @Bean
-    public WebClient footballApiWebClient() {
+    public WebClient footballApiWebClient(ApiQuotaGuard quotaGuard) {
 
         HttpClient httpClient = HttpClient.create()
                 .responseTimeout(Duration.ofMillis(timeout))
@@ -117,6 +117,7 @@ public class ApiConfig {
                         .codecs(config -> config.defaultCodecs()
                                 .maxInMemorySize(16 * 1024 * 1024)) // ✅ EKLEDİK
                         .build())
+                .filter(quotaGuard.filter())   // API_PAID=false iken günlük 100 istek koruması
                 .filter(logRequest())
                 .filter(logResponse())
                 .build();

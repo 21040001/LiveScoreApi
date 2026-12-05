@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.APi.LiveScore.config.ApiQuotaGuard;
 import com.APi.LiveScore.model.fixturesModel.FixtureModel;
 import com.APi.LiveScore.notification.FootballNotificationManager;
 import com.APi.LiveScore.service.apiService.FixtureDataService;
@@ -23,11 +24,16 @@ public class NotificationDataService {
     private FixtureDataService api;
     @Autowired
     private FootballNotificationManager processor;
+    @Autowired
+    private ApiQuotaGuard quota;
     
     // 1. Metodu public yaptık.
     // 2. fixedRate yerine fixedDelay tercih edilebilir (İşlem bitmeden yenisi başlamasın diye).
     @Scheduled(fixedDelay = 20000)
     public void getAllLiveFixtures() {
+        // Ücretsiz planda (API_PAID=false) 20 sn'de bir tarama günde ~4300 istek demek:
+        // kapalı ya da FREE_LIVE_POLL_MINUTES aralığında ve kotada pay varsa çalışır
+        if (!quota.allowLivePoll()) return;
         log.info("[SCHEDULER] Live fixtures fetch başladı");
         try {
             List<FixtureModel> fixtures = api.getAllLiveFixtures().block();
