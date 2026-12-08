@@ -2,7 +2,7 @@
 
 The backend behind **[BlitzScore](https://play.google.com/store/apps/details?id=com.blitzscore)**, a live football scores app for Android.
 
-It is a Spring Boot service that sits between the mobile app and [API-Football](https://www.api-football.com/). It fetches fixtures, standings, teams and players, shapes them for the app, caches them aggressively, stores users' favourites and sends goal and line-up notifications through Firebase Cloud Messaging.
+It is a Spring Boot service that sits between the mobile app and an external football data provider. It fetches fixtures, standings, teams and players, shapes them for the app, caches them aggressively, stores users' favourites and sends goal and line-up notifications through Firebase Cloud Messaging.
 
 ## Features
 
@@ -13,7 +13,7 @@ It is a Spring Boot service that sits between the mobile app and [API-Football](
 - **Search** across teams, leagues and players.
 - **Favourites without accounts:** teams, players and leagues are stored against an anonymous device ID.
 - **Push notifications:** goals, line-ups, kick-off reminders and full time, via Firebase Cloud Messaging.
-- **Quota-aware mode:** runs safely on API-Football's free plan (100 requests per day). See [API plan modes](#api-plan-modes).
+- **Quota-aware mode:** runs safely on a limited data plan (e.g. 100 requests per day). See [API plan modes](#api-plan-modes).
 - **WebSocket endpoint** for live updates (STOMP over `/ws-football`, topics under `/topic`).
 
 ## Tech stack
@@ -22,7 +22,7 @@ It is a Spring Boot service that sits between the mobile app and [API-Football](
 |---|---|
 | Language / runtime | Java 21 |
 | Framework | Spring Boot 3.5 (Web, WebFlux `WebClient`, Data JPA, Cache, WebSocket, Scheduling) |
-| Data source | API-Football v3 (via RapidAPI) |
+| Data source | External football data REST API |
 | Database | Microsoft SQL Server |
 | Caching | Caffeine (in-memory) |
 | Notifications | Firebase Admin SDK (Cloud Messaging) |
@@ -33,14 +33,14 @@ It is a Spring Boot service that sits between the mobile app and [API-Football](
 ```mermaid
 flowchart LR
     App[BlitzScore app] -->|REST| API[LiveScoreApi]
-    API -->|WebClient + quota guard| AF[API-Football]
+    API -->|WebClient + quota guard| AF[Football data API]
     API --> Cache[(Caffeine cache)]
     API --> DB[(SQL Server<br/>favourites, settings, tokens)]
     Sched[Schedulers] --> API
     API -->|FCM| Firebase[Firebase Cloud Messaging] --> App
 ```
 
-- Every call to API-Football goes through a single `WebClient` bean (`config/ApiConfig.java`). The quota guard (`config/ApiQuotaGuard.java`) is attached to that bean as a filter.
+- Every call to the data provider goes through a single `WebClient` bean (`config/ApiConfig.java`). The quota guard (`config/ApiQuotaGuard.java`) is attached to that bean as a filter.
 - Background schedulers:
   - one polls live fixtures to detect events and send notifications;
   - one sends kick-off reminders using the fixtures that are already cached, without calling the API.
@@ -52,7 +52,7 @@ flowchart LR
 - Java 21
 - Maven 3.9+ (or the included `mvnw` wrapper)
 - A SQL Server database
-- An API-Football key (via RapidAPI)
+- An API key for the football data provider
 - A Firebase project with a service account key. This is only needed for push notifications; the API runs without it.
 
 ### Configuration
@@ -61,13 +61,14 @@ All secrets are read from environment variables; nothing sensitive is committed 
 
 | Variable | Required | Description |
 |---|---|---|
-| `RAPID_API_KEY` | yes | Your API-Football (RapidAPI) key |
+| `RAPID_API_KEY` | yes | API key for the football data provider |
 | `DB_URL` | yes | JDBC URL, e.g. `jdbc:sqlserver://host:1433;databaseName=livescore;encrypt=true;trustServerCertificate=true` |
 | `DB_USERNAME` | yes | Database user |
 | `DB_PASSWORD` | yes | Database password |
-| `API_PAID` | no | `true` for a paid API-Football plan, `false` (default) for the free plan. See below. |
+| `API_PAID` | no | `true` for a paid data plan, `false` (default) for a limited free plan. See below. |
 | `FIREBASE_CREDENTIALS` | no | The full JSON content of the Firebase service account key |
 | `FIREBASE_CREDENTIALS_FILE` | no | Or a path to that JSON file |
+| `ADMIN_TOKEN` | no | Secret for the admin endpoints (see [Admin endpoints](#admin-endpoints)). If unset, they are disabled. |
 
 The service looks for Firebase credentials in this order:
 1. `FIREBASE_CREDENTIALS`
@@ -94,11 +95,11 @@ docker run -p 8080:8080 --env-file .env livescore-api
 
 ## API plan modes
 
-API-Football's free plan allows **100 requests per day**. The `API_PAID` variable switches how the service uses its quota.
+The free data plan allows **100 requests per day**. The `API_PAID` variable switches how the service uses its quota.
 
 | | `API_PAID=true` | `API_PAID=false` (default) |
 |---|---|---|
-| Requests to API-Football | Unlimited, as needed | Capped per day (stops at 97 by default) |
+| Requests to the data provider | Unlimited, as needed | Capped per day (stops at 97 by default) |
 | Response reuse | Normal Caffeine caches | Every response is stored and reused for a long time |
 | Live polling for notifications | Every 20 seconds | Off (or every `FREE_LIVE_POLL_MINUTES`) |
 | When the quota runs out | — | Serves the last stored response, or an empty result; never crashes |
@@ -114,7 +115,7 @@ How long responses are reused in free mode:
 | Top scorers | 12 h |
 | Team and player profiles | 7 days |
 
-The daily counter is synced with API-Football's `x-ratelimit-requests-remaining` header, so it stays correct across restarts. The quota resets at 00:00 UTC.
+The daily counter is synced with the provider's rate-limit response headers, so it stays correct across restarts. The quota resets at 00:00 UTC.
 
 Optional tuning for free mode:
 
@@ -142,6 +143,20 @@ All endpoints are `GET` unless noted. Most take query parameters such as `date`,
 | Favourites | `/favorites/user`, `/favorites/all`, `POST/DELETE /favorites/teams`, `POST/DELETE /favorites/players`, `POST/DELETE /favorites/leagues`, `GET/PUT /favorites/settings` |
 | Status | `/api-usage` |
 
+## Admin endpoints
+
+A few endpoints are for maintenance only and are not used by the app:
+- `GET /favorites/all`
+- `GET /favorites/tokens/team`, `GET /favorites/tokens/player`
+- `POST /favorites/seed/players`
+- `POST /league/persistance/add`
+
+They are blocked unless the request carries the `X-Admin-Token` header with the value of the `ADMIN_TOKEN` environment variable. When `ADMIN_TOKEN` is not set, they are always blocked.
+
+```bash
+curl -X POST -H "X-Admin-Token: $ADMIN_TOKEN" https://your-service.onrender.com/favorites/seed/players
+```
+
 ## Deployment
 
 The service runs on [Render](https://render.com) as a Docker web service:
@@ -154,4 +169,10 @@ Render's free instance has 512 MB of RAM and sleeps after 15 minutes of inactivi
 
 ## Data source
 
-Football data is provided by [API-Football](https://www.api-football.com/). Use of the data is subject to API-Football's terms; you need your own key to run this project.
+Football data comes from an external provider. You need your own API key to run this project.
+
+## License
+
+The source code is released under the [MIT License](LICENSE).
+
+The **BlitzScore** name and logo are not covered by this license and may not be used for other apps or services.
