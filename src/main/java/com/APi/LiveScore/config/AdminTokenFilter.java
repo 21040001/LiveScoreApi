@@ -37,7 +37,7 @@ public class AdminTokenFilter implements Filter {
     private static final Logger log = LoggerFactory.getLogger(AdminTokenFilter.class);
     private static final String HEADER = "X-Admin-Token";
 
-    private static final List<String> EXACT = List.of("/favorites/all", "/fixtures/dashbord");
+    private static final List<String> EXACT = List.of("/favorites/all");
     private static final List<String> PREFIXES = List.of("/favorites/tokens/", "/favorites/seed/", "/league/persistance/");
 
     private final byte[] token;

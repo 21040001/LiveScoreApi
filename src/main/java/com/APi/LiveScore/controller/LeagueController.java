@@ -13,6 +13,7 @@ import com.APi.LiveScore.model.league.StandingModel;
 import com.APi.LiveScore.model.league.League;
 import com.APi.LiveScore.model.league.Leagues;
 import com.APi.LiveScore.model.playerAndCoach.PlayerStatistics;
+import com.APi.LiveScore.service.controllerService.LeagueExtraService;
 import com.APi.LiveScore.service.controllerService.LeagueService;
 
 @RestController
@@ -23,7 +24,7 @@ public class LeagueController {
 	private LeagueService service;
 
 	@Autowired
-	private com.APi.LiveScore.service.controllerService.LeagueExtraService extra;
+	private LeagueExtraService extra;
 	
 	@GetMapping("")
 	public Leagues getLeagueById(@RequestParam String id) {
