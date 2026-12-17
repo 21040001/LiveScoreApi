@@ -100,7 +100,8 @@ public class ApiConfig {
     
     
     @Bean
-    public WebClient footballApiWebClient(ApiQuotaGuard quotaGuard) {
+    public WebClient footballApiWebClient(ApiQuotaGuard quotaGuard) { //Api-Footbala giden butun istek webclient uzerinden geciyor 
+    	
 
         HttpClient httpClient = HttpClient.create()
                 .responseTimeout(Duration.ofMillis(timeout))
